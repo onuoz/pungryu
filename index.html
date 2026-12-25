@@ -31,6 +31,21 @@
 #boot i:after{content:'';position:absolute;left:-40%;top:0;bottom:0;width:40%;background:#d4573b;border-radius:2px;animation:btmv 1.1s ease-in-out infinite}
 #boot span{font-size:14px;color:rgba(243,231,207,.7)}
 @keyframes btmv{to{left:100%}}
+.cloudline{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.cloudline:empty{display:none}
+.cl-btn{width:100%;height:40px}
+.cl-google{display:flex;align-items:center;justify-content:center;gap:9px;background:rgba(18,14,24,.82);border:1px solid rgba(243,231,207,.28);color:#f3e7cf}
+.cl-google i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff;flex:none}
+.cl-who{display:flex;align-items:center;justify-content:center;max-width:100%;font-size:12.5px;color:#f3e7cf;text-shadow:0 1px 4px #000}
+.cl-who b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cl-who span:last-child{flex:none;white-space:pre}
+.cl-dot{width:8px;height:8px;margin-right:7px;border-radius:50%;background:#6fd08c;box-shadow:0 0 6px #6fd08c;flex:none}
+.cl-dot.busy{background:#e6b24a;box-shadow:0 0 6px #e6b24a}.cl-dot.off{background:#d4573b;box-shadow:0 0 6px #d4573b}
+.cl-cards{display:flex;gap:10px;flex-wrap:wrap}
+.cl-card{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:rgba(32,27,44,.9);border:1px solid var(--line);text-align:left}
+.cl-card b{font-weight:400;color:var(--gold);font-size:15px}.cl-card small{font-size:12px;color:var(--hanji-dim)}
+.cl-sum{font-size:13.5px;line-height:1.5;flex:1;word-break:keep-all}
+@media (max-height:520px){.cl-btn{height:34px;font-size:13px}.cloudline{margin-top:6px}}
 @media (prefers-reduced-motion:reduce){#boot i:after{animation:none;left:0;width:100%}}
 @font-face{font-family:PungNum;src:url(data:font/woff2;base64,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) format('woff2')}
 /* 풍류(風流): an eastern-fantasy side-scrolling platform RPG on the 찢어진 명부 engine.
@@ -6085,10 +6100,10 @@ function openTry() {
 }
 
 /* ---------- 저장 옮기기 ---------- */
-function saveCode() { save(); const j = JSON.stringify(SAVE); return 'PUNGRYU1:' + btoa(unescape(encodeURIComponent(j))); }
+function saveCode() { save(); const j = JSON.stringify(Object.assign({}, SAVE, { cl: undefined })); return 'PUNGRYU1:' + btoa(unescape(encodeURIComponent(j))); }
 function readCode(t) {
   t = (t || '').replace(/\s+/g, ''); if (!t.startsWith('PUNGRYU1:')) return null;
-  try { const o = JSON.parse(decodeURIComponent(escape(atob(t.slice(9))))); return o && Array.isArray(o.chars) ? o : null; } catch (e) { return null; }
+  try { const o = JSON.parse(decodeURIComponent(escape(atob(t.slice(9))))); if (o) delete o.cl; return o && Array.isArray(o.chars) ? o : null; } catch (e) { return null; }
 }
 function openBackup() {
   const code = saveCode(); let sure = false;
@@ -6121,12 +6136,13 @@ function openOpt() {
       h('button', { class: 'btn', onclick: () => { SAVE.noShake = !SAVE.noShake; writeSave(); openOpt(); } }, SAVE.noShake ? '화면 흔들림 켜기' : '화면 흔들림 끄기'),
       h('button', { class: 'btn', onclick: () => { SAVE.gfx = ((SAVE.gfx | 0) + 1) % 3; SAVE.gfxAuto = 0; writeSave(); resize(); openOpt(); } }, '화질 · ' + ['높게', '보통', '낮게 (폰이 느릴 때)'][(SAVE.gfx | 0)] + (SAVE.gfxAuto ? ' · 자동으로 낮춤' : '')),
       h('button', { class: 'btn', onclick: openBackup }, '저장 옮기기 · 다른 기기로 가져가기'),
+      cloudOpt(),
       h('button', { class: 'btn', onclick: () => { SAVE.hideOthers = !SAVE.hideOthers; writeSave(); openOpt(); } }, SAVE.hideOthers ? '다른 사람 보이기' : '다른 사람 숨기기'),
       h('button', { class: 'btn', onclick: () => { const L = [0, 30, 40, 50, 70]; S.opts.autoHp = L[(L.indexOf(S.opts.autoHp) + 1) % L.length]; save(); openOpt(); } }, S.opts.autoHp ? '자동 물약 · 체력 ' + S.opts.autoHp + '% 아래에서 마시기' : '자동 물약 · 체력 꺼짐'),
       h('button', { class: 'btn', onclick: () => { const L = [0, 20, 30, 50]; S.opts.autoMp = L[(L.indexOf(S.opts.autoMp) + 1) % L.length]; save(); openOpt(); } }, S.opts.autoMp ? '자동 물약 · 기력 ' + S.opts.autoMp + '% 아래에서 마시기' : '자동 물약 · 기력 꺼짐'),
       h('button', { class: 'btn red', onclick: () => { save(); closeWin(); toTitle(); } }, '저장하고 처음 화면으로')),
     h('div', { class: 'keys', html: KEY_HELP, style: 'margin-top:14px' }),
-    h('div', { style: 'margin-top:10px;font-size:12px;color:var(--hanji-dim);line-height:1.6' }, ROOM ? '같은 링크를 연 친구는 같은 맵에서 서로 보이고, 대화로 말을 걸 수 있어요. 몬스터와 전리품은 저마다 따로예요.' : '혼자 하는 중이에요. 이 페이지를 연 친구가 있으면 같은 맵에서 서로 보여요.'));
+    h('div', { style: 'margin-top:10px;font-size:12px;color:var(--hanji-dim);line-height:1.6' }, ROOM && G.net ? '같은 링크로 들어온 사람은 같은 맵에서 서로 보이고, 대화로 말을 걸 수 있어요. 몬스터와 전리품은 저마다 따로예요.' : ROOM ? '다른 나그네와 연결하는 중이에요.' : '지금은 혼자 하는 중이에요.'));
   winFrame('opt', '설정', '', body, {});
 }
 const KEY_HELP = '<kbd>←</kbd><kbd>→</kbd> 걷기 · <kbd>↑</kbd> 또는 <kbd>E</kbd> 위 (줄 타기, 문 지나기, 말 걸기) · <kbd>↓</kbd> 또는 <kbd>C</kbd> 아래<br><kbd>Z</kbd> 공격 · <kbd>X</kbd> <kbd>Space</kbd> <kbd>Alt</kbd> 점프 · 아래+점프 발판 아래로<br><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd> 스킬 · <kbd>Q</kbd> 체력 음식 · <kbd>W</kbd> 기력 음료<br><kbd>I</kbd> 가방 · <kbd>K</kbd> 스킬 · <kbd>H</kbd> 능력치 · <kbd>L</kbd> 퀘스트 · <kbd>O</kbd> 임무 · <kbd>M</kbd> 지도 · <kbd>Enter</kbd> 대화 · <kbd>Esc</kbd> 닫기<br><kbd>V</kbd> 자동 사냥 · 왼쪽 퀘스트 알림을 누르면 자동 이동';
@@ -6446,6 +6462,7 @@ function renderTitle() {
       h('button', { class: 'big', style: 'margin-top:10px;width:100%', onclick: () => { audioOn(); sfx('click'); MAKER = randomLook(); MAKER.name = ''; renderTitle(); } }, '나그네 만들기'));
   }
   box.append(h('button', { class: 'btn trialgo', onclick: () => { audioOn(); sfx('click'); TRIAL = true; renderTitle(); } }, '스킬 수련장 · 전 직업 써 보기'));
+  box.append(cloudLine());
   const kh = $('keysHelp'), help = isTouch() ? '왼쪽 십자 단추로 걷고 줄을 타요. 오른쪽 단추로 공격, 점프, 스킬을 써요.<br>사람 앞에서 ▲ 단추를 누르거나 사람을 눌러 말을 걸어요.<br>왼쪽 퀘스트 알림을 누르면 자동으로 이동하고, 자동 단추로 자동 사냥을 켜요.' : KEY_HELP;
   kh.innerHTML = '';
   const body = h('div', { html: help, style: 'margin-top:8px', hidden: '' });
@@ -6513,6 +6530,265 @@ function renderMaker(box) {
 }
 
 
+/* ================= 깃허브 버전 · 구글 계정 저장과 같이 하기 (Supabase) =================
+   Inside Claude the page's own room is used and none of this runs.
+   Saves: the whole character list lives in public.pungryu_saves, one row per Google account.
+   Writes go through pungryu_put(p_chars, p_base, p_force), which refuses when the account moved on
+   since this device last synced, so two devices never overwrite each other quietly.
+   SAVE.cl = { uid, rev, h } remembers which account version this device's list came from.
+   Others: one broadcast channel; each player says where they stand, nothing is stored. */
+const SB_URL = 'https://ghfmhgneqpxdbaicjkma.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdoZm1oZ25lcXB4ZGJhaWNqa21hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NTQyNzAsImV4cCI6MjExMTUzMDI3MH0.WTucf9vh3IiE4I1zjpzSc-1CXhK403lKDDz9se1MsSY';
+const CLOUD_OK = (() => { try { return !(window.claude && typeof window.claude.use === 'function') && /^https?:$/.test(location.protocol) && !/claude|anthropic/i.test(location.hostname); } catch (e) { return false; } })();
+const CLOUD = { sb: null, google: false, user: null, token: '', state: '', busy: false, again: false, timer: 0, retry: 0, ask: null, lock: false, fromLogin: false, err: '' };
+const G_LOGO = '<svg viewBox="0 0 48 48" width="15" height="15" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+
+function cloudBoot() {
+  if (!CLOUD_OK || CLOUD.sb || document.getElementById('sbjs')) return;
+  const hs = location.hash || '';
+  CLOUD.fromLogin = /access_token=/.test(hs);
+  CLOUD.hashAuth = /access_token=|error=|error_description=/.test(hs);
+  if (/error=|error_description=/.test(hs)) CLOUD.err = '구글 로그인을 마치지 못했어요';
+  const s = document.createElement('script'); s.id = 'sbjs'; s.src = 'supabase.js'; s.async = true;
+  s.onload = () => { try { cloudStart(); } catch (e) { console.warn('cloud', e); } };
+  document.head.append(s);
+}
+function cloudStart() {
+  const lib = window.supabase; if (!lib || typeof lib.createClient !== 'function') return;
+  const sb = lib.createClient(SB_URL, SB_KEY, { auth: { flowType: 'implicit', storageKey: 'pungryu-auth', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  CLOUD.sb = sb;
+  sb.auth.onAuthStateChange((ev, session) => {
+    const u = session && session.user ? session.user : null, was = CLOUD.user ? CLOUD.user.id : null;
+    CLOUD.token = (session && session.access_token) || '';
+    CLOUD.user = u ? { id: u.id, email: u.email || '' } : null;
+    if (u && u.id !== was) setTimeout(() => cloudPull(CLOUD.fromLogin ? 'login' : 'boot'), 0);   /* never call the client inside this callback */
+    if (!u) { CLOUD.ask = null; CLOUD.state = ''; const o = document.getElementById('cloudask'); if (o) o.remove(); }
+    cloudUi();
+  });
+  sb.auth.getSession().catch(() => {}).then(() => {
+    if (CLOUD.err) { notice(CLOUD.err); CLOUD.err = ''; }
+    if (CLOUD.hashAuth) { CLOUD.hashAuth = false; try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* cosmetic */ } }
+  });
+  fetch(SB_URL + '/auth/v1/settings', { headers: { apikey: SB_KEY } }).then(r => (r.ok ? r.json() : null)).then(j => { CLOUD.google = !!(j && j.external && j.external.google); cloudUi(); }).catch(() => {});
+  ROOM = sbRoom(sb);
+  try { ROOM.onConnection(c => { G.net = !!c; }); } catch (e) { /* alone is fine */ }
+  netNow();
+  window.addEventListener('online', () => { if (!CLOUD.user || CLOUD.ask) return; if (G.mode === 'title') cloudPull('back'); else cloudSoon(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!CLOUD.user) return;
+    if (document.hidden) cloudFlush();
+    else if (G.mode === 'title' && !CLOUD.busy && !CLOUD.ask) cloudPull('back');
+  });
+  window.addEventListener('pagehide', cloudFlush);
+}
+
+/* ---------- 계정 저장 ---------- */
+function cloudHash(s) { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193); } return (x >>> 0).toString(36) + '.' + s.length; }
+function cloudBody() { return JSON.stringify(SAVE.chars || []); }
+/* key order differs once a list has been through the database, so compare in a fixed order */
+function cloudCanon(v) {
+  if (Array.isArray(v)) return '[' + v.map(x => (x === undefined || typeof x === 'function' ? 'null' : cloudCanon(x))).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v).filter(k => v[k] !== undefined && typeof v[k] !== 'function').sort().map(k => JSON.stringify(k) + ':' + cloudCanon(v[k])).join(',') + '}';
+  return JSON.stringify(v === undefined ? null : v);
+}
+function cloudMine() { const c = SAVE.cl; return !!(CLOUD.user && c && c.uid === CLOUD.user.id); }
+function cloudDirty() { return !cloudMine() || SAVE.cl.h !== cloudHash(cloudBody()); }
+function cloudSet(st) { CLOUD.state = st; cloudUi(); }
+function cloudRetry() {
+  if (CLOUD.retry) return;
+  CLOUD.retry = setTimeout(() => { CLOUD.retry = 0; if (!CLOUD.user || CLOUD.ask) return; if (cloudMine()) cloudPush(); else cloudPull('retry'); }, 30000);
+}
+/* called by writeSave: send changes a little later, so a run of saves goes up once */
+function cloudSoon() {
+  if (!CLOUD.user || CLOUD.ask || CLOUD.lock || CLOUD.timer) return;
+  if (!cloudDirty()) return;
+  CLOUD.timer = setTimeout(() => { CLOUD.timer = 0; cloudPush(); }, G.mode === 'play' ? 12000 : 1500);
+}
+async function cloudPush(force) {
+  if (!CLOUD.user || CLOUD.lock || (CLOUD.ask && !force)) return false;
+  if (CLOUD.busy) { CLOUD.again = true; return false; }
+  if (CLOUD.timer) { clearTimeout(CLOUD.timer); CLOUD.timer = 0; }
+  if (!force && !cloudDirty()) return true;
+  const body = cloudBody(), hh = cloudHash(body), uid = CLOUD.user.id, base = cloudMine() ? SAVE.cl.rev : null;
+  CLOUD.busy = true; cloudSet('up');
+  let res = null, bad = false;
+  try { const r = await CLOUD.sb.rpc('pungryu_put', { p_chars: JSON.parse(body), p_base: base, p_force: !!force }); res = r.data; bad = !!r.error; } catch (e) { bad = true; }
+  CLOUD.busy = false;
+  if (!CLOUD.user || CLOUD.user.id !== uid) return false;
+  if (bad || !res) { cloudSet('off'); cloudRetry(); return false; }
+  if (res.ok) {
+    SAVE.cl = { uid, rev: res.rev, h: hh }; cloudSet('ok'); writeSave();
+    if (CLOUD.again) { CLOUD.again = false; cloudSoon(); }
+    return true;
+  }
+  CLOUD.again = false;
+  await cloudPull('conflict');
+  return false;
+}
+async function cloudPull(why) {
+  if (!CLOUD.user || CLOUD.lock || CLOUD.busy) return;
+  const uid = CLOUD.user.id, login = why === 'login';
+  CLOUD.busy = true; cloudSet('down');
+  let row = null, bad = false;
+  try { const r = await CLOUD.sb.from('pungryu_saves').select('chars,rev,updated_at').eq('user_id', uid).maybeSingle(); row = r.data; bad = !!r.error; } catch (e) { bad = true; }
+  CLOUD.busy = false;
+  if (!CLOUD.user || CLOUD.user.id !== uid) return;
+  CLOUD.fromLogin = false;
+  if (login) notice('구글 계정으로 로그인했어요');
+  if (bad) { cloudSet('off'); cloudRetry(); return; }
+  const local = SAVE.chars || [];
+  if (!row) {
+    if (!local.length) { cloudSet('ok'); return; }
+    if (await cloudPush(true) && login) notice('이 기기의 나그네를 구글 계정에도 저장했어요');
+    return;
+  }
+  const remote = Array.isArray(row.chars) ? row.chars : [];
+  if (cloudCanon(remote) === cloudCanon(local)) { SAVE.cl = { uid, rev: row.rev, h: cloudHash(cloudBody()) }; cloudSet('ok'); writeSave(); return; }
+  const mine = cloudMine(), dirty = cloudDirty();
+  if (mine && SAVE.cl.rev === row.rev) { if (dirty) await cloudPush(); else cloudSet('ok'); return; }   /* only this device moved on */
+  if ((mine && !dirty) || !local.length) { cloudAdopt(row, login ? '구글 계정에 저장된 나그네를 불러왔어요' : '다른 기기에서 한 내용을 불러왔어요'); return; }
+  if (!remote.length) { await cloudPush(true); return; }
+  cloudAsk(row);   /* both sides changed */
+}
+function cloudAdopt(row, msg) {
+  try { localStorage.setItem(SAVE_KEY + '-before-cloud', JSON.stringify(SAVE)); } catch (e) { /* only a spare copy */ }
+  const live = G.mode === 'play' && CUR >= 0;
+  if (live) CLOUD.lock = true;   /* the character in hand is the old one: never write it back */
+  SAVE.chars = Array.isArray(row.chars) ? row.chars : [];
+  SAVE.cl = { uid: CLOUD.user.id, rev: row.rev, h: cloudHash(cloudBody()) };
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { /* keep going */ }
+  if (live) { location.reload(); return; }
+  cloudSet('ok');
+  if (G.mode === 'title') renderTitle();
+  notice(msg);
+}
+/* the page may be closing: send what is new right away, without waiting on the client library */
+function cloudFlush() {
+  if (!CLOUD.user || !CLOUD.token || CLOUD.ask || CLOUD.lock || CLOUD.busy) return;
+  if (CLOUD.timer) { clearTimeout(CLOUD.timer); CLOUD.timer = 0; }
+  if (!cloudMine() || !cloudDirty()) return;
+  const body = cloudBody(), hh = cloudHash(body), uid = CLOUD.user.id;
+  const payload = '{"p_chars":' + body + ',"p_base":' + (SAVE.cl.rev | 0) + ',"p_force":false}';
+  CLOUD.busy = true;
+  fetch(SB_URL + '/rest/v1/rpc/pungryu_put', { method: 'POST', keepalive: payload.length < 60000, headers: { apikey: SB_KEY, Authorization: 'Bearer ' + CLOUD.token, 'Content-Type': 'application/json' }, body: payload })
+    .then(r => (r.ok ? r.json() : null))
+    .then(res => {
+      CLOUD.busy = false;
+      if (!CLOUD.user || CLOUD.user.id !== uid) return;
+      if (res && res.ok) { SAVE.cl = { uid, rev: res.rev, h: hh }; cloudSet('ok'); writeSave(); }
+      else if (res) cloudPull('conflict');
+      else cloudSoon();
+    })
+    .catch(() => { CLOUD.busy = false; });
+}
+function cloudLogin() {
+  if (!CLOUD.sb) return;
+  save();
+  CLOUD.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } })
+    .then(r => { if (r && r.error) notice('구글 로그인을 열지 못했어요'); }, () => notice('구글 로그인을 열지 못했어요'));
+}
+function cloudLogout() {
+  if (!CLOUD.sb || !CLOUD.user) return;
+  const out = () => CLOUD.sb.auth.signOut({ scope: 'local' }).catch(() => {}).then(() => { notice('로그아웃했어요 · 이 기기 저장은 그대로 남아요'); cloudUi(); });
+  if (!CLOUD.ask && cloudMine() && cloudDirty()) cloudPush().then(out, out); else out();
+}
+function cloudAsk(row) {
+  CLOUD.ask = row; cloudSet('ask');
+  const old = document.getElementById('cloudask'); if (old) old.remove();
+  const ov = h('div', { id: 'cloudask', class: 'ov', style: 'z-index:61;background:rgba(8,6,12,.72)' });
+  const close = () => ov.remove();
+  const sum = list => { list = Array.isArray(list) ? list : []; return list.length ? list.map(c => (c && typeof c.name === 'string' ? CLEAN(c.name).slice(0, 8) : '나그네') + ' Lv.' + clamp((c && c.lv) | 0, 1, MAXLV)).join(' · ') : '나그네 없음'; };
+  const d = row.updated_at ? new Date(row.updated_at) : null;
+  const when = d && !isNaN(d) ? (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + '에 저장' : '';
+  const card = (title, sub, list, label, cls, fn) => h('div', { class: 'cl-card' },
+    h('b', null, title), sub ? h('small', null, sub) : null, h('div', { class: 'cl-sum' }, sum(list)),
+    h('button', { class: 'btn ' + cls, onclick: fn }, label));
+  const useLocal = () => { sfx('click'); close(); CLOUD.ask = null; cloudPush(true).then(ok => { if (ok) notice('이 기기 저장으로 구글 계정을 맞췄어요'); }); };
+  const useRemote = () => { sfx('click'); close(); CLOUD.ask = null; cloudAdopt(row, '구글 계정에 저장된 나그네를 불러왔어요'); };
+  ov.append(h('div', { class: 'win', style: 'position:relative;left:auto;top:auto;transform:none;width:min(540px,94vw)' },
+    h('header', null, h('h2', null, '어느 저장을 쓸까요?'), h('button', { class: 'x', onclick: () => { sfx('click'); close(); } }, '✕')),
+    h('div', { class: 'body', style: 'display:flex;flex-direction:column;gap:12px' },
+      h('div', { style: 'font-size:13.5px;line-height:1.6;color:var(--hanji-dim)' }, '이 기기 저장과 구글 계정 저장이 서로 달라요. 한쪽을 고르면 다른 쪽도 그걸로 바뀌어요.'),
+      h('div', { class: 'cl-cards' },
+        card('이 기기', '', SAVE.chars, '이 기기 것 쓰기', 'gold', useLocal),
+        card('구글 계정', when, row.chars, '계정 것 쓰기', '', useRemote)))));
+  ov.addEventListener('pointerdown', e => e.stopPropagation());
+  $('stage').append(ov);
+}
+
+/* ---------- 첫 화면 한 줄과 설정 단추 ---------- */
+function cloudLine() { const el = h('div', { id: 'cloudline', class: 'cloudline' }); cloudFill(el); return el; }
+function cloudUi() { const el = document.getElementById('cloudline'); if (el) cloudFill(el); }
+function cloudFill(el) {
+  el.innerHTML = '';
+  if (!CLOUD.sb) return;
+  if (CLOUD.user) {
+    if (CLOUD.ask) { el.append(h('button', { class: 'btn gold cl-btn', onclick: () => { audioOn(); sfx('click'); cloudAsk(CLOUD.ask); } }, '이 기기와 구글 계정 저장이 달라요 · 고르기')); return; }
+    const busy = CLOUD.state === 'up' || CLOUD.state === 'down';
+    const tx = CLOUD.state === 'up' ? ' · 올리는 중' : CLOUD.state === 'down' ? ' · 맞추는 중' : CLOUD.state === 'off' ? ' · 연결되면 저장해요' : '에 자동 저장 중';
+    el.append(h('div', { class: 'cl-who' }, h('span', { class: 'cl-dot' + (busy ? ' busy' : CLOUD.state === 'off' ? ' off' : '') }), h('b', null, CLOUD.user.email || '구글 계정'), h('span', null, tx)));
+  } else if (CLOUD.google) {
+    el.append(h('button', { class: 'btn cl-btn cl-google', onclick: () => { audioOn(); sfx('click'); cloudLogin(); } }, h('i', { html: G_LOGO }), '구글로 로그인 · 어느 기기에서든 이어 하기'));
+  }
+}
+function cloudOpt() {
+  if (!CLOUD.sb) return [];
+  if (CLOUD.user) return [
+    CLOUD.ask ? h('button', { class: 'btn gold', onclick: () => { closeWin(); cloudAsk(CLOUD.ask); } }, '이 기기와 구글 계정 저장 고르기') : null,
+    h('button', { class: 'btn', onclick: () => { closeWin(); cloudLogout(); } }, '로그아웃 · ' + (CLOUD.user.email || '구글 계정'))];
+  if (CLOUD.google) return [h('button', { class: 'btn cl-google', onclick: () => cloudLogin() }, h('i', { html: G_LOGO }), '구글로 로그인 · 저장 자동 동기화')];
+  return [];
+}
+
+/* ---------- 같은 맵의 다른 나그네 (Realtime broadcast) ----------
+   Same shape as the page room: presence(o), peers(), onConnection(cb).
+   One channel for everyone; a player only sends often when someone shares the map,
+   and answers whoever arrives on it, so idle players cost nothing. */
+function sbRoom(sb) {
+  const me = 'p' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  const peers = new Map();
+  let ok = false, last = null, sentAt = 0, timer = 0, onConn = null, away = false;
+  const conn = c => { c = !!c; if (c === ok) return; ok = c; if (onConn) try { onConn(c); } catch (e) { /* ignore */ } };
+  const ch = sb.channel('pungryu-world', { config: { broadcast: { self: false, ack: false } } });
+  const put = o => { if (!ok || !o || away) return; sentAt = Date.now(); ch.send({ type: 'broadcast', event: 's', payload: { id: me, o } }).catch(() => {}); };
+  const bye = () => { if (ok) ch.send({ type: 'broadcast', event: 's', payload: { id: me, o: { v: 0 } } }).catch(() => {}); };
+  const near = () => { if (!last) return 0; let n = 0; for (const v of peers.values()) if (v.presence.m === last.m) n++; return n; };
+  ch.on('broadcast', { event: 's' }, msg => {
+    const p = msg && msg.payload; if (!p || typeof p !== 'object') return;
+    const id = typeof p.id === 'string' ? p.id.slice(0, 40) : ''; if (!id || id === me) return;
+    const o = p.o; if (!o || typeof o !== 'object' || Array.isArray(o)) return;
+    if (o.v !== 2) { peers.delete(id); return; }
+    const prev = peers.get(id); if (!prev && peers.size >= 60) return;
+    peers.set(id, { peer: id, presence: o, at: Date.now() });
+    if (last && o.m === last.m && (!prev || prev.presence.m !== o.m)) setTimeout(() => put(last), 60 + Math.random() * 340);   /* someone arrived: show myself */
+  });
+  ch.subscribe(st => {
+    if (st === 'SUBSCRIBED') { conn(true); put(last); }
+    else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') conn(false);
+  });
+  setInterval(() => { if (ok && last && !away && near() && Date.now() - sentAt > 2500) put(last); }, 1000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { bye(); away = true; clearTimeout(timer); timer = 0; }
+    else { away = false; put(last); }
+  });
+  return {
+    presence(o) {
+      if (!o || typeof o !== 'object') return Promise.resolve();
+      if (o.v !== 2) { if (last) bye(); last = null; clearTimeout(timer); timer = 0; peers.clear(); return Promise.resolve(); }
+      const urgent = !last || o.m !== last.m || o.si !== last.si;
+      last = o;
+      const n = near();
+      if (!urgent && !n) return Promise.resolve();
+      const gap = Math.min(1000, Math.max(250, 150 * (n + 1))), wait = gap - (Date.now() - sentAt);
+      if (urgent || wait <= 0) { clearTimeout(timer); timer = 0; put(o); }
+      else if (!timer) timer = setTimeout(() => { timer = 0; put(last); }, wait);
+      return Promise.resolve();
+    },
+    peers() { const now = Date.now(); for (const [k, v] of peers) if (now - v.at > 7000) peers.delete(k); return [...peers.values()]; },
+    onConnection(cb) { onConn = cb; },
+  };
+}
+
 /* ================= other wanderers, through the page's room =================
    Each player sends where they stand; monsters and loot stay on each screen. */
 let ROOM = null, presAt = 0, presLast = '';
@@ -6520,7 +6796,7 @@ const GHOSTS = new Map();
 const POSES = new Set(['stand', 'walk', 'jump', 'climb', 'atk', 'cast', 'hit', 'dead']);
 function netInit() {
   const use = window.claude && window.claude.use;
-  if (typeof use !== 'function') return;
+  if (typeof use !== 'function') { cloudBoot(); return; }
   Promise.resolve().then(() => window.claude.use('room')).then(r => {
     ROOM = r || null; if (!ROOM) return;
     try { ROOM.onConnection(c => { G.net = !!c; }); } catch (e) { /* alone is fine */ }
@@ -7600,9 +7876,9 @@ function readSave() {
   try { const t = localStorage.getItem(SAVE_KEY); if (t) { const o = JSON.parse(t); if (o && Array.isArray(o.chars)) SAVE = Object.assign(SAVE, o); } } catch (e) { /* storage may be off */ }
   muted = !!SAVE.mute; musicOff = !!SAVE.musicOff;
 }
-function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { /* keep playing */ } }
+function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { /* keep playing */ } cloudSoon(); }
 function save(throttle) {
-  if (!S || CUR < 0) return;
+  if (!S || CUR < 0 || CLOUD.lock) return;
   if (P && G.W && !P.dead) { S.map = G.map; S.x = Math.round(P.x); S.y = Math.round(P.y); }
   const now = performance.now();
   if (throttle && now - saveAt < 3000) return;
