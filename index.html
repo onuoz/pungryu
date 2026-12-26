@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="풍류(風流) · 조선 판타지 액션 RPG">
 <meta property="og:description" content="외상값 삼백 냥에서 시작하는 나그네. 이야기책 속 조선을 누비는 횡스크롤 액션 RPG">
-<meta property="og:image" content="https://onuoz.github.io/pungryu/og.jpg">
+<meta property="og:image" content="https://onuoz.github.io/pungryu/og2.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -502,7 +502,7 @@ body.acting #ui{opacity:0;pointer-events:none}body.acting #ui *{pointer-events:n
   </div>
   <div id="wins"></div>
   <div id="title" class="ov">
-    <img class="tbg" src="bg/title2.webp" alt="" onerror="this.remove()">
+    <img class="tbg" src="bg/title3.webp" alt="" onerror="this.remove()">
     <div class="box">
       <h1>풍류<span style="font-size:.45em;margin-left:.2em">風流</span></h1>
       <div class="tag">외상값 삼백 냥에서 시작하는 나그네 · 동양 판타지 액션 RPG</div>
@@ -1087,7 +1087,7 @@ const QUESTS = [
   /* 도화주막: 빚 갚기 */
   { id: 'q1', main: 1, npc: 'jumo', lv: 1, name: '외상값 삼백 냥', type: 'talk',
     text: '아이고, 이제야 눈을 떴구먼! 사흘 내리 막걸리를 퍼마시고 장독대 옆에 쓰러져 있길래 방에 눕혀 놨어.\n이름도 집도 기억이 안 난다고? 그건 딱하지만 외상값은 외상값이여. 삼백 냥!\n옷 꼴이 그게 뭐여. 우선 이 빗자루랑 짚신이라도 받아. 일해서 갚아.',
-    done: '자, 빗자루 들고 짚신 신어. 이제부터 주막 일꾼이여!\n(가방 I 를 열어 장비를 두 번 누르면 바로 입어요)',
+    done: '자, 빗자루 들고 짚신 신어. 이제부터 주막 일꾼이여!\n(받으면 바로 입어요. 갈아입을 때는 가방에서 장비를 두 번 눌러요)',
     reward: { exp: 20, items: [['eq', 'wpn', 0, 'broom'], ['eq', 'shoe', 0, 'jipsin']], use: [['makgeolli', 5]] } },
   { id: 'q2', main: 1, npc: 'jumo', req: 'q1', lv: 1, name: '달아난 메주', type: 'kill', mob: 'meju', n: 10,
     text: '장독대 메주들이 또 들판으로 도망갔어! 콩을 띄우다 정이 들었는지 정령이 됐지 뭐여.\n동쪽 복사꽃 들판에서 메주 정령 열 놈만 혼쭐을 내 줘.',
@@ -1535,6 +1535,7 @@ function ropeFromTop() {
 
 /* ================= mobs ================= */
 function mkMob(key, plat, x, lvAdj) {
+  if (key === 'squirrel' && G.map === 'peachfield' && S && S.q && !(S.q.q2 && S.q.q2.st === 'done') && !(S.q.b1 && S.q.b1.st === 'on')) key = 'meju';   /* 첫 심부름을 마칠 때까지 들판에는 메주만 (다람쥐 수배를 받았으면 다람쥐도) */
   const d = MOBS[key], lv = d.lv + (lvAdj || 0);
   const hp = mobHp(lv, d.hpMul) * (G.trial ? TRIAL_HP : 1);
   const m = { key, d, lv, hp, mhp: hp, atk: mobAtk(lv), def: Math.round(lv * 0.7 * (d.defMul || 1)), exp: Math.round(mobExp(lv) * (d.expMul || 1)),
@@ -1596,7 +1597,7 @@ function updateMob(m, dt) {
       if (m.t <= 0) {
         if (m.ai === 'charge') { m.st = 'dash'; m.t = 0.6; m.vx = m.face * 540; sfx('swing', 0.8); }
         else if (m.ai === 'slam') { const R2 = m.d.slamR || 210; m.at = 0.26; m.st = 'idle'; m.t = rand(1.2, 2); slamFx(m.x, m.y, R2, '#d9c7ff'); sfx('boom', 0.5); G.shake = Math.max(G.shake, R2 > 180 ? 6 : 3);
-          if (P && !P.dead && P.on && Math.abs(P.y - m.y) < 30 && Math.abs(P.x - m.x) < R2) hurtPlayer(m.atk * 1.3, m.x); }
+          if (P && !P.dead && P.on && Math.abs(P.y - m.y) < 30 && Math.abs(P.x - m.x) < R2) hurtPlayer(m.atk * 1.3, m.x, 1); }
       }
     } else if (m.st === 'dash') {
       m.x += m.vx * dt; if (m.x <= lo || m.x >= hi || m.t <= 0) { m.x = clamp(m.x, lo, hi); m.st = 'idle'; m.t = rand(1.2, 2); m.vx = 0; }
@@ -1628,7 +1629,7 @@ function updateMob(m, dt) {
   /* touching hurts */
   if (P && !P.dead && P.inv <= 0 && m.appear <= 0) {
     const b = mobBox(m); const shrink = { x0: b.x0 + 6, x1: b.x1 - 6, y0: b.y0 + 8, y1: b.y1 };
-    if (overlap(shrink, playerBox())) { if (!(m.at > 0) && m.st !== 'dash') { m.at = 0.34; if (m.ai !== 'fly' && Math.abs(P.x - m.x) > 6) m.face = P.x > m.x ? 1 : -1; } hurtPlayer(m.atk * (m.st === 'dash' ? 1.35 : 1), m.x); }
+    if (overlap(shrink, playerBox())) { if (!(m.at > 0) && m.st !== 'dash') { m.at = 0.34; if (m.ai !== 'fly' && Math.abs(P.x - m.x) > 6) m.face = P.x > m.x ? 1 : -1; } hurtPlayer(m.atk * (m.st === 'dash' ? 1.35 : 1), m.x, m.st === 'dash' ? 1 : 0); }
   }
 }
 
@@ -1672,7 +1673,7 @@ function finalNext(b) {
 }
 function bossLand(b) {
   slamFx(b.x, b.y, b.ai === 'jangdok' ? 180 : 260, '#ffffff'); G.shake = Math.max(G.shake, 10); sfx('boom', 0.8);
-  if (P && !P.dead && P.on && P.on.ground && Math.abs(P.x - b.x) < (b.ai === 'jangdok' ? 165 : 240)) hurtPlayer(b.atk * 1.15, b.x);
+  if (P && !P.dead && P.on && P.on.ground && Math.abs(P.x - b.x) < (b.ai === 'jangdok' ? 165 : 240)) hurtPlayer(b.atk * 1.15, b.x, 2);
 }
 function updateBoss(b, dt) {
   if (b.flash > 0) b.flash -= dt;
@@ -1694,7 +1695,7 @@ function updateBoss(b, dt) {
   }
   for (const r of b.rings) {
     r.r += r.sp * dt;
-    if (!r.hit && P.on && P.on.ground && Math.abs(Math.abs(P.x - r.x) - r.r) < 30 && P.inv <= 0) { r.hit = true; hurtPlayer(b.atk * 0.9, r.x); }
+    if (!r.hit && P.on && P.on.ground && Math.abs(Math.abs(P.x - r.x) - r.r) < 30 && P.inv <= 0) { r.hit = true; hurtPlayer(b.atk * 0.9, r.x, 2); }
   }
   b.rings = b.rings.filter(r => r.r < r.max);
   if (b.heat > 0) { b.heat -= dt; if (b.heat <= 0) b.def = b.baseDef; }
@@ -1751,7 +1752,7 @@ function updateBoss(b, dt) {
   /* touching hurts */
   if (!P.dead && P.inv <= 0 && b.st !== 'blinkout' && b.st !== 'intro') {
     const bb = mobBox(b); const sh = { x0: bb.x0 + 20, x1: bb.x1 - 20, y0: bb.y0 + 20, y1: bb.y1 };
-    if (overlap(sh, playerBox())) hurtPlayer(b.atk * (b.st === 'charge' || b.st === 'roll' || b.st === 'bite' ? 1.3 : 0.9), b.x);
+    if (overlap(sh, playerBox())) { const c = b.st === 'charge' || b.st === 'roll' || b.st === 'bite'; hurtPlayer(b.atk * (c ? 1.3 : 0.9), b.x, c ? 2 : 0); }
   }
 }
 function chooseBossMove(b, adx, rage) {
@@ -1794,7 +1795,7 @@ function bossRelease(b, rage) {
     case 'swipe': case 'tail': case 'club': {
       if (b.ai === 'imugi') {
         const x = P.x; fxAdd({ kind: 'warnCol', x, y: G.W.gy, w: 140, dur: 0.6 });
-        schedule(0.6, () => { fxAdd({ kind: 'tailUp', x, y: G.W.gy, dur: 0.5 }); G.shake = 10; sfx('boom'); if (P && !P.dead && Math.abs(P.x - x) < 80) hurtPlayer(b.atk * 1.2, x); });
+        schedule(0.6, () => { fxAdd({ kind: 'tailUp', x, y: G.W.gy, dur: 0.5 }); G.shake = 10; sfx('boom'); if (P && !P.dead && Math.abs(P.x - x) < 80) hurtPlayer(b.atk * 1.2, x, 2); });
         b.st = 'rest'; b.t = 0.9 / rage; break;
       }
       const reach = k === 'tail' ? 300 : k === 'club' ? 260 : 220, both = k === 'tail';
@@ -1802,7 +1803,7 @@ function bossRelease(b, rage) {
       if (k === 'club') { slamFx(b.x + b.face * 120, b.y, 200, '#ffe08a'); G.shake = 10; sfx('boom'); }
       else sfx('swing');
       const inRange = both ? Math.abs(dx) < reach : (dx * b.face > -40 && Math.abs(dx) < reach);
-      if (inRange && Math.abs(P.y - b.y) < 150) hurtPlayer(b.atk * 1.1, b.x);
+      if (inRange && Math.abs(P.y - b.y) < 150) hurtPlayer(b.atk * 1.1, b.x, 2);
       b.st = 'rest'; b.t = 0.6 / rage; break;
     }
     case 'pounce': b.st = 'leap'; b.vy = -880; b.vx = clamp(dx / 0.86, -900, 900); sfx('roar', 0.6); break;
@@ -2103,7 +2104,8 @@ function gainExp(n, quiet) {
 }
 
 /* ================= hurting the player ================= */
-function hurtPlayer(raw, fromX) {
+/* big: 0 부딪히거나 날아온 것, 1 내려찍기와 돌진, 2 우두머리의 큰 공격. 2일 때만 뒤로 날아가고 하던 공격이 끊긴다 */
+function hurtPlayer(raw, fromX, big) {
   if (!P || P.dead || P.inv > 0 || G.mode !== 'play' || G.fade || ACT) return;
   if (MAPS[G.map].type === 'town') return;
   let d = raw * rand(0.9, 1.1) - ST.def * 0.6;
@@ -2111,11 +2113,11 @@ function hurtPlayer(raw, fromX) {
   if (ST.guard > 0 && S.mp > 0) { const a = Math.min(Math.floor(S.mp), Math.round(d * ST.guard / 100)); S.mp -= a; d -= a; if (a) numAdd(P.x + 20, P.y - PH - 26, a, 'mp'); }
   S.hp -= d;
   numAdd(P.x, P.y - PH - 6, d, 'me');
-  BK('hit', P.x, P.y - 48, 0.5, { c: ['#e6b0ff', '#7a1ec0'], dur: 0.26, rot: rand(0, 6) }); hitStop(0.05); kick(P.x >= fromX ? 6 : -6, 2); snd('thud', 0.7, 0.85);
-  sfx('hurt'); P.flash = 0.2; P.inv = 1.25; P.hitT = 0.32; G.shake = Math.max(G.shake, 4);
-  const dir = P.x >= fromX ? 1 : -1;
-  if (P.climb) P.climb = null;
-  P.vx = dir * 210; P.vy = -300; P.on = null; P.atkT = 0; P.dash = null; P.leap = null;
+  const dir = P.x >= fromX ? 1 : -1, far = big === 2, acting = P.atkT > 0 || P.dash || P.leap;
+  BK('hit', P.x - (far ? 0 : dir * 14), P.y - 48, far ? 0.5 : 0.34, { c: ['#e6b0ff', '#7a1ec0'], dur: far ? 0.26 : 0.2, rot: rand(0, 6) }); if (far) hitStop(0.05); kick(dir * (far ? 6 : 2), far ? 2 : 0); snd('thud', far ? 0.7 : 0.45, far ? 0.85 : 1);
+  sfx('hurt'); P.flash = 0.2; P.inv = 2; G.shake = Math.max(G.shake, far ? 4 : 1); P.ouch = dir; P.ouchT = 0.32; P.ouchN = (P.ouchN || 0) + 1;
+  if (far) { P.climb = null; P.vx = dir * 210; P.vy = -270; P.on = null; P.atkT = 0; P.hitT = 0.28; P.push = 0; P.dash = null; P.leap = null; }
+  else if (!P.climb) P.push = dir * (acting ? 90 : 190) * (big ? 1.6 : 1);
   if (S.hp <= 0 && S.job === 'hoguk' && (S.sk.hg_vow || 0) > 0 && (P.vowAt == null || G.t - P.vowAt > 120)) {
     P.vowAt = G.t; S.hp = Math.round(ST.mhp * 0.5); P.inv = 2.2;
     BK('aura', P.x, P.y, 0.9, { fol: 1, oy: 4, loop: 18, dur: 1.2, c: ['#fff6c8', '#ffc94a'] }); BK('ring', P.x, P.y - 46, 1.1, { fol: 1, oy: -46, dur: 0.6, gr: [0.2, 1.3], c: ['#fff6c8', '#ffc94a'] });
@@ -2618,7 +2620,7 @@ function qFinish(q) {
   if (q.rep) delete S.q[q.id]; else S.q[q.id].st = 'done';
   S.coins += R.coins || 0;
   for (const [id, n] of R.use || []) bagAdd({ t: 'use', id, n });
-  for (const r of R.items || []) { const it = rewardItem(r); bagAdd(it); feed(itemName(it) + ' 얻음', RAR[it.rar].col); }
+  for (const r of R.items || []) { const it = rewardItem(r); bagAdd(it); if (!S.eq[it.slot] && !canEquip(it) && equip(it)) feed(josa(itemName(it), '을', '를') + ' 받아 ' + ({ wpn: '들', hat: '썼', top: '입', shoe: '신', acc: '달' }[it.slot] + (it.slot === 'hat' ? '어요' : it.slot === 'acc' ? '았어요' : '었어요')), RAR[it.rar].col); else feed(itemName(it) + ' 얻음', RAR[it.rar].col); }
   if (R.sp) { S.sp += R.sp; feed('스킬 포인트 +' + R.sp + ' (K)', '#ffe08a'); }
   if (R.flag) S.flags[R.flag] = 1;
   sfx('quest');
@@ -3449,7 +3451,7 @@ function drawPlayer() {
   drawPet();
   const J = curJob(), x = sx(P.x), y = sy(P.y);
   let alpha = 1;
-  if (P.inv > 0 && !P.dead && Math.floor(G.t * 18) % 2) alpha = 0.45;
+  const glim = P.inv > 0 && !P.dead ? Math.min(1, P.inv / 0.35) * (0.5 - 0.5 * Math.cos((2 - P.inv) * 19)) : 0, rigged = P.hrg && G.t - P.hrg.t < 0.1; if (glim) alpha = 1 - (rigged ? 0.22 : 0.42) * glim;   /* 안 맞는 동안: 사라졌다 나타나지 않고 옅게 반짝인다 */
   if (P.dead) alpha = 0.75;
   const look = lookOf(S), st = bodyState(P);
   /* 그림자 분신 */
@@ -3465,9 +3467,9 @@ function drawPlayer() {
   if (ST.guard > 0) { ctx.strokeStyle = `rgba(200,180,255,${0.35 + Math.sin(G.t * 4) * 0.12})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y - 48, 40, 58, 0, 0, TAU); ctx.stroke(); }
   if (st.kind !== 'climb' && st.kind !== 'dead') shadowAt(x, y + 2, 22);
   let lg = 0; if (st.kind === 'atk' && st.k != null && !P.dash) { const q = clamp((st.k - 0.24) / 0.5, 0, 1), bow = /bow|shoulder/.test(st.style); lg = Math.sin(q * Math.PI) * (bow ? -7 : /cast|palm/.test(st.style) ? 4 : 13) * P.face; }
-  if (heroFor(look)) drawHero(ctx, x + lg, y, st, { alpha, look, P, id: P });
+  if (heroFor(look)) drawHero(ctx, x + lg, y, st, { alpha, look, P, id: P, flash: Math.max(P.flash > 0 ? P.flash * 3.4 : 0, glim * 0.1) });
   else drawAvatar(ctx, x, y, look, st, { alpha });
-  if (P.flash > 0) { ctx.save(); ctx.globalAlpha = Math.min(0.7, P.flash * 3); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x, y - 48, 26, 54, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+  if (P.flash > 0 && !(P.hrg && P.hrg.t === st.t)) { ctx.save(); ctx.globalAlpha = Math.min(0.7, P.flash * 3); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x, y - 48, 26, 54, 0, 0, TAU); ctx.fill(); ctx.restore(); }
   tag(x, y + 8, S.name, '#ffffff', 'rgba(22,19,31,0.82)');
   if (S.title && TITLES[S.title]) tag(x, y + 8 + 22 * TXK, TITLES[S.title].name, TITLES[S.title].col, 'rgba(22,19,31,0.7)');
   if (P.say && P.sayT > 0) bubble(x, y - PLAYER_H - 14, P.say, Math.min(1, P.sayT));
@@ -4453,10 +4455,10 @@ function drawRig(c, name, S, x, y, hgt, face, q, o, dt0) {
   rigFade(c, x, y, hgt, al, run); return true;
 }
 /* 흐려지며 사라질 때는 한 장으로 그린 다음 옅게: 겹친 조각이 비치지 않게 */
-function rigFade(c, x, y, hgt, al, run) {
-  if (al > 0.985) { c.save(); c.translate(x, y); run(c); c.restore(); return; } if (al < 0.01) return;
+function rigFade(c, x, y, hgt, al, run, fl) {
+  if (al > 0.985 && !(fl > 0.02)) { c.save(); c.translate(x, y); run(c); c.restore(); return; } if (al < 0.01) return;
   const M = c.getTransform(), z = Math.hypot(M.a, M.b), w = Math.ceil(hgt * 4.4 * z), h = Math.ceil(hgt * 2.6 * z); if (!RIGOC) RIGOC = document.createElement('canvas'); if (RIGOC.width < w || RIGOC.height < h) { RIGOC.width = Math.max(w, RIGOC.width); RIGOC.height = Math.max(h, RIGOC.height); }
-  const g = RIGOC.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.setTransform(z, 0, 0, z, w / 2, h * 0.72); g.save(); run(g); g.restore(); g.setTransform(1, 0, 0, 1, 0, 0);
+  const g = RIGOC.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.setTransform(z, 0, 0, z, w / 2, h * 0.72); g.save(); run(g); g.restore(); g.setTransform(1, 0, 0, 1, 0, 0); if (fl > 0.02) { g.globalCompositeOperation = 'source-atop'; g.globalAlpha = Math.min(1, fl); g.fillStyle = '#fff4ee'; g.fillRect(0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
   c.save(); c.globalAlpha *= al; c.drawImage(RIGOC, 0, 0, w, h, x - w / 2 / z, y - h * 0.72 / z, w / z, h / z); c.restore();
 }
 /* 몬스터 상태를 동작 이름으로 */
@@ -4577,6 +4579,9 @@ function heroRigDraw(c, x, y, st, opt) {
   else if (kd === 'hit') { f = 12; z = 0.55; lean = -0.32; hd = -0.24; px = -9; tN = 56; rN = 56; tF = 12; rF = 54; eye = 'hurt'; wa -= 30; if (pole) pole = [-46, -100, 34, 90]; }
   else if (kd === 'dead') { f = 5; tN = 150; tF = 40; eye = 'hurt'; rot = -1.45; }
   else if (kd === 'drink') { f = 6; tF = -48 + 3 * Math.sin(t * 7); rF = 44; wa = -96; hd = -0.13; lean = -0.07; eye = 'smile'; }
+  /* 맞으면 하던 동작은 그대로 두고 몸만 움찔한다: 용수철에 충격을 더한다 */
+  if (id.ouchN && S.oN !== id.ouchN) { if (S.oN !== undefined && S.le) { const q = (id.ouch || -1) * face, w = f * TAU * 1.7 * (atk ? 0.6 : 1); S.le[1] += q * 0.17 * w; S.hd[1] += q * 0.2 * w; S.px[1] += q * 7 * w; S.py[1] += 3 * w; if (!atk && kd !== 'climb') { S.tN[1] -= 26 * w; S.tF[1] -= 22 * w; if (S.wa) S.wa[1] -= 13 * w; } } } S.oN = id.ouchN || 0;
+  if (id.ouchT > 0 && !eye) eye = 'hurt';
   /* --- 용수철 --- */
   const sN = (n, q, fq, zq) => spr(S, n, q, fq == null ? f : fq, zq == null ? z : zq, dt); px = sN('px', px); py = sN('py', py); lean = sN('le', lean, f * 0.95, z * 0.92); hd = sN('hd', hd, f * 0.75, z * 0.75); sp = sN('sp', sp, f * 0.8, 0.95); tN = sN('tN', tN); rN = sN('rN', rN, f, 0.85); tF = sN('tF', tF, f * 0.9, z * 0.92); rF = sN('rF', rF, f, 0.85); wa = sN('wa', wa, atk ? f * 0.9 : f * 0.8, atk ? z * 0.8 : z * 0.72); const fw = sN('fw', fa === 1 ? 1 : 0, 12, 1), tw = sN('tw', pole ? 1 : 0, 9, 1), rt = sN('rt', rot, 2.2, 0.55); air = sN('ar', air === 1 || air === 2 ? 1 : 0, 9, 0.85); const cl = sN('cl', kd === 'climb' ? 1 : 0, 9, 1);
   if (pole) S.po = pole; const po = S.po || [-52, -86, 62, 98], pX = sN('pX', po[0], f, 0.85), pY = sN('pY', po[1], f, 0.85), pA = sN('pA', po[2], atk ? f * 0.95 : f * 0.8, atk ? 0.72 : 0.6), pD = sN('pD', po[3], f, 0.9);
@@ -4617,7 +4622,7 @@ function heroRigDraw(c, x, y, st, opt) {
     armN(); if (gl > 0.05) { unit(); const p = hN, gr = c.createRadialGradient(p[0], p[1], 2, p[0], p[1], 46); gr.addColorStop(0, `rgba(255,240,180,${0.85 * gl})`); gr.addColorStop(1, 'rgba(255,240,180,0)'); c.fillStyle = gr; c.beginPath(); c.arc(p[0], p[1], 46, 0, TAU); c.fill(); }
     c.setTransform(T0);
   };
-  rigFade(c, x, y, HERO_BODY_H * (opt.scale || 1), al, run); return true;
+  rigFade(c, x, y, HERO_BODY_H * (opt.scale || 1), al, run, opt.flash); return true;
 }
 /* ================= 바람 =================
    한 줄기 바람이 화면을 가로질러 지나가고 나무, 풀, 깃발, 등불, 꽃잎이 모두 같은 바람을 맞는다. 센 바람은 몇 초에 한 번씩 물결처럼 온다 */
@@ -4820,51 +4825,87 @@ function spiritDraw(f) {
 /* 곁에 불러 둔 신장. slam은 내리찍는 동안 0에서 1 */
 function spiritSum(im, jh, s) { const k = s.slam > 0 ? s.slam : 0, B = k ? spiritBeat((k - 0.45) * 0.7) : { a: 0, b: 0, c: 0 }, t = G.t, W = SPIRIT_MOVE.jangun(t, B), br = 0.012 * Math.sin(t * 2.1), d0 = W.dx; W.dx = v => d0(v) + (0.018 * Math.sin(t * 1.6) + br) * Math.pow(1 - v, 1.4); const q = spiritWarp(im, W), sc = jh / q.k; ctx.save(); ctx.scale(sc, sc * (1 + br * 0.5) * W.sy); ctx.drawImage(q.c, -q.ax, -q.ay); ctx.restore(); }
 /* ================= 첫 화면이 살아 있게 =================
-   그림 한 장(title2)과 작은 지도 두 장으로 움직인다.
-   ti_m 빨강 깊이, 초록 나부끼는 폭, 파랑 나부끼는 차례 / ti_n 빨강 뛰는 폭, 초록 뛰는 박자, 파랑 뻗은 손 */
-const TL_FS = `precision highp float;varying vec2 v;uniform sampler2D T,M,N;uniform float t;uniform vec2 p;uniform vec4 R;
-void main(){vec2 u=v*R.xy+R.zw;float z=1.022+.010*sin(t*.17);u=(u-vec2(.47,.36))/z+vec2(.47,.36);
-vec3 m=texture2D(M,u).rgb,n=texture2D(N,u).rgb;float a=m.g,f=t*3.5-m.b*9.4,b=t*2.55+n.g*6.283,s=abs(sin(b));
+   그림 한 장(title3)과 작은 지도 두 장으로 움직인다.
+   ti_m2 빨강 깊이, 초록 나부끼는 폭, 파랑 나부끼는 차례 / ti_n2 빨강 뛰는 폭, 초록 뛰는 박자, 파랑 뻗은 손
+   ti_parts: 두루미(먼 날개, 가까운 날개, 몸)와 따로 나부끼는 천 다섯, 그 천 뒤의 배경. 띠로 나눠 움직이고, ti_k(인물 윤곽)로 인물 뒤를 지나가게 한다 */
+const TL_PUSH = `precision highp float;varying vec2 v;uniform sampler2D M,N;uniform float t;uniform vec2 p;uniform vec4 R;vec3 m,n;float b,far;
+vec2 at(){float z=1.022+.010*sin(t*.17);return(v*R.xy+R.zw-vec2(.47,.36))/z+vec2(.47,.36);}
+vec2 push(vec2 u){m=texture2D(M,u).rgb;n=texture2D(N,u).rgb;b=t*2.55+n.g*6.283;float a=m.g,f=t*3.5-m.b*9.4,s=abs(sin(b));
 vec2 d=vec2(sin(t*.33)*.0052+p.x*.007,cos(t*.26)*.0034+p.y*.004)*(m.r-.3);
 d+=a*vec2(.0050*sin(f*.83+1.),.0125*sin(f)+.004*sin(f*1.9+2.));
 d+=n.r*vec2(.0011*sin(b),.0088*(s-.6));
 d-=(u-vec2(.513,.731))*n.b*.055*(.5-.5*cos(b*2.));
-float far=1.-smoothstep(.07,.2,m.r);d.x+=far*.0016*sin(u.y*13.+t*.21);d.y+=far*.0012*sin(u.x*9.-t*.17);
-vec3 c=texture2D(T,u+d).rgb;
+far=1.-smoothstep(.07,.2,m.r);d.x+=far*.0016*sin(u.y*13.+t*.21);d.y+=far*.0012*sin(u.x*9.-t*.17);return d;}
+`, TL_FS = TL_PUSH + `uniform sampler2D T;
+void main(){vec2 u=at(),d=push(u);vec3 c=texture2D(T,u+d).rgb;
 vec2 q=(u-vec2(.263,.062))*vec2(1.778,1.);float r=length(q),g=atan(q.y,q.x),ray=pow(.5+.5*sin(g*7.+t*.22),3.)*.6+pow(.5+.5*sin(g*11.-t*.31),4.)*.4,bk=1.-smoothstep(.3,.6,m.r);
 c+=vec3(1.,.8,.46)*(exp(-r*7.)*(.07+.05*sin(t*1.1))+ray*exp(-r*2.6)*.12*(.35+.65*bk));
-float sea=smoothstep(.5,.56,u.x)*smoothstep(.222,.245,u.y)*(1.-smoothstep(.36,.41,u.y))*far*smoothstep(.03,.14,c.b-c.r);vec2 w=floor(u*vec2(560.,340.));float h=fract(sin(dot(w,vec2(12.9898,78.233)))*43758.5453);
-c+=vec3(1.,.97,.86)*sea*step(.9,h)*pow(.5+.5*sin(t*(1.3+h*2.)+h*90.),14.)*.75;
-gl_FragColor=vec4(c,1.);}`;
+float sea=smoothstep(.5,.56,u.x)*smoothstep(.222,.245,u.y)*(1.-smoothstep(.36,.41,u.y))*far*smoothstep(.03,.14,c.b-c.r);vec2 o=u*vec2(400.,300.),w=floor(o),e=(o-w-.5)*vec2(1.,2.1);float h=fract(sin(dot(w,vec2(12.9898,78.233)))*43758.5453);
+c+=vec3(1.,.97,.86)*sea*step(.88,h)*pow(.5+.5*sin(t*(1.3+h*2.)+h*90.),14.)*exp(-dot(e,e)*11.);
+gl_FragColor=vec4(c,1.);}`, TL_CS = TL_PUSH + `varying vec4 s;uniform sampler2D C,K;
+void main(){vec2 u=at();u+=push(u);vec4 c=texture2D(C,s.xy);c.rgb=mix(c.rgb,vec3(1.,.93,.84)*c.a,max(s.z,0.));gl_FragColor=c*s.w*(1.-step(-.5,s.z)*texture2D(K,vec2(u.x,u.y*2.8421)).r);}`,
+  TL_VS = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}', TL_CV = 'attribute vec4 a;attribute vec2 e;uniform vec4 R;varying vec2 v;varying vec4 s;void main(){v=(a.xy/vec2(1920.,1080.)-R.zw)/R.xy;s=vec4(a.zw,e);gl_Position=vec4(v.x*2.-1.,1.-v.y*2.,0.,1.);}';
+/* 두루미: [나는 쪽(1 왼쪽, -1 오른쪽), 높이, 크기, 빠르기, 박자, 처음 자리]. 그림은 부리가 왼쪽 */
+const TL_BIRDS = [[1, 152, 1, 88, 0, 0.17], [-1, 138, 0.56, 47, 1.7, 0.15], [-1, 100, 0.45, 47, 3.1, 0.105], [-1, 186, 0.4, 47, 4.4, 0.085], [1, 66, 0.42, 38, 2.4, 0.26]];
+/* 천: [뿌리 x, y, 끝 x, y, 반폭, 그림 조각까지 dx, dy, 나부끼는 폭, 늦게 따라오는 정도, 깊이, 뜀, 박자, 인물에 가림(0)인지, 뿌리가 붙은 머리채의 흔들림 폭과 차례]. 뿌리는 붙어 있는 인물을 따라다닌다 */
+const TL_CLOTH = [[1270, 387, 1348, 286, 20, -984, -258, 13, 5.6, 0.68, 0.84, 0.18, 0, 0, 0], [1050, 360, 1039, 302, 24, -614, -284, 7, 2.6, 0.66, 0.8, 0.18, 0, 0.24, 0.23], [1537, 573, 1639, 567, 38, -1262, -370, 10, 5, 0.5, 0.75, 0.62, -1, 0, 0], [1374, 560, 1327, 548, 20, -924, -426, 8, 3.4, 0.68, 0.83, 0.18, -1, 0, 0], [1373, 577, 1343, 605, 17, -938, -396, 5, 2.4, 0.68, 0.83, 0.18, -1, 0, 0]];
+function tlCloth(put, T, px, py) {
+  const z = 1.022 + 0.01 * Math.sin(T * 0.17);
+  for (const [x0, y0, x1, y1, W, ax, ay, A, lag, dep, bob, ph, hz, sa, sb] of TL_CLOTH) {
+    const b = T * 2.55 + ph * 6.283, r = T * 3.5 - sb * 9.4, dx = (Math.sin(T * 0.33) * 0.0052 + px * 0.007) * (dep - 0.3) + bob * 0.0011 * Math.sin(b) + sa * 0.005 * Math.sin(r * 0.83 + 1), dy = (Math.cos(T * 0.26) * 0.0034 + py * 0.004) * (dep - 0.3) + bob * 0.0088 * (Math.abs(Math.sin(b)) - 0.6) + sa * (0.0125 * Math.sin(r) + 0.004 * Math.sin(r * 1.9 + 2));
+    const Lx = x1 - x0, Ly = y1 - y0, l = Math.hypot(Lx, Ly), ex = Lx / l, ey = Ly / l, n = 14; let P = null;
+    for (let i = -1; i <= n + 1; i++) {
+      const s = i / n, q = Math.max(0, s), a = A * Math.pow(q, 1.25), f = T * 3.5 - q * lag, across = a * (Math.sin(f) + 0.3 * Math.sin(f * 1.9 + 2)), along = a * 0.4 * Math.sin(f * 0.83 + 1), cx = x0 + Lx * s, cy = y0 + Ly * s, Q = [];
+      for (const w of [-W, W]) { const u = cx - ey * w, v = cy + ex * w, X = (u - ey * across + ex * along) / 1920 - dx, Y = (v + ex * across + ey * along) / 1080 - dy; Q.push([((X - 0.47) * z + 0.47) * 1920, ((Y - 0.36) * z + 0.36) * 1080, u + ax, v + ay, hz, 1]); }
+      if (P) for (const c of [P[0], P[1], Q[0], Q[0], P[1], Q[1]]) put(...c); P = Q; }
+  }
+}
+function tlCranes(T, V, px, py) {
+  let o = 0; const put = (x, y, u, v, e, l) => { V[o++] = x; V[o++] = y; V[o++] = u / 512; V[o++] = v / 512; V[o++] = e; V[o++] = l; };
+  for (const [d, y0, z, v, ph, u0] of TL_BIRDS) {
+    const L = 2380, k = (u0 + T * v / L) % 1, w = T * (z > 0.8 ? 4.9 : 5.7) + ph, q = Math.max(0, Math.min(1, (Math.sin(w * 0.17 + ph) - 0.5) / 0.3)), G = q * q * (3 - 2 * q), F = 1 - G, e = z > 0.8 ? 0 : 0.34 - 0.3 * z;
+    const X = d > 0 ? 2150 - k * L : k * L - 230, Y = y0 - 26 * k + 8 * Math.sin(T * 0.5 + ph) + F * 7 * z * Math.cos(w + 0.5), r = 0.01 + 0.025 * Math.sin(w * 0.17 + ph) - F * 0.02 * Math.sin(w), cr = Math.cos(r) * z, sr = Math.sin(r) * z;
+    /* 어깨 (102,113)를 가운데로: 그림 자리 -> 화면 자리 */
+    const at = (x, y, u, v, l) => { x -= 102; y -= 113; put(X + d * (x * cr + y * sr), Y - x * sr + y * cr, u, v, e, l); };
+    const quad = (a, b, c, e) => { at(...a); at(...b); at(...c); at(...c); at(...b); at(...e); };
+    /* 날개: 등선(pv)을 축으로 치고, 뿌리에서 끝으로 갈수록 늦게 따라온다. 아래로 접히면 접힌 금이 도드라지지 않게 뿌리를 흐린다 */
+    const beat = (u, h) => F * (0.2 + 0.84 * Math.cos(u)) + G * (0.5 - 0.22 * h + 0.05 * Math.sin(T * 1.3 + ph));
+    const wing = (xs, pv, tx, cx, late) => { let x = 0, y = 0, q = 0, P = null; const fold = 1 - Math.max(0, Math.min(1, -6 * beat(w - late, 0))); for (const D of [-5, 0, 1.6 / z, 10, 20, 29, 38, 48, 58, 68, 78, 87]) {
+      const h = Math.max(0, D / 87), u = w - late - 1.15 * h, s = beat(u, h), c = 1 + 0.2 * (1 - Math.min(1, Math.abs(s))); if (D > 0) { x -= (D - q) * (0.26 * F * Math.sin(u) - 0.1 * G); y -= (D - q) * s; q = D; }
+      const dy = D < 0 ? 5 * (0.55 + 0.45 * s) : y, Q = xs.map((k, j) => [cx + x + (k - cx) * c, pv[j] + dy, k + tx, pv[j] - D - 20, D > 0 ? 1 : fold]); if (P) for (let j = 1; j < xs.length; j++) quad(P[j - 1], P[j], Q[j - 1], Q[j]); P = Q; } };
+    wing([33, 115], [113, 113], -28, 94, 0.12); quad([12, 100, 4, 116, 1], [212, 100, 204, 116, 1], [12, 162, 4, 178, 1], [212, 162, 204, 178, 1]); wing([90, 131, 211], [109, 120.5, 120.5], 12, 112, 0);
+  }
+  tlCloth(put, T, px, py); return o / 6;
+}
 let TL = null;
 function titleLive() {
   const box = document.getElementById('title'), img = box && box.querySelector('.tbg'); if (!img || TL || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const mk = () => { const c = document.createElement('canvas'); c.className = 'tbg'; c.setAttribute('aria-hidden', 'true'); return c; }, gc = mk(), fc = mk(), pic = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-  let gl = null; try { gl = gc.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' }); } catch (e) {} TL = { on: 1 };
-  Promise.all([img.complete && img.naturalWidth ? img : new Promise((ok, no) => { img.addEventListener('load', () => ok(img)); img.addEventListener('error', no); }), pic('bg/ti_m.webp'), pic('bg/ti_n.webp'), pic('bg/ti_crane.webp')]).then(([A, M, N, C]) => {
+  let gl = null; try { gl = gc.getContext('webgl', { alpha: false, antialias: true, powerPreference: 'low-power' }); } catch (e) {} TL = { on: 1 };
+  Promise.all([img.complete && img.naturalWidth ? img : new Promise((ok, no) => { img.addEventListener('load', () => ok(img)); img.addEventListener('error', no); }), pic('bg/ti_m2.webp'), pic('bg/ti_n2.webp'), pic('bg/ti_parts.webp'), pic('bg/ti_k.webp')]).then(([A, M, N, C, K]) => {
     let U = null;
     if (gl) {
-      const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, TL_FS)); gl.linkProgram(pr);
-      if (gl.getProgramParameter(pr, gl.LINK_STATUS)) {
-        gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const la = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
-        [A, M, N].forEach((im, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.uniform1i(gl.getUniformLocation(pr, 'TMN'[i]), i); });
-        gc.addEventListener('webglcontextlost', () => { gc.remove(); U = null; }); U = { t: gl.getUniformLocation(pr, 't'), p: gl.getUniformLocation(pr, 'p'), R: gl.getUniformLocation(pr, 'R') }; img.after(gc);
+      const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+      const prog = (vs, fs) => { const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(pr, 0, 'a'); gl.bindAttribLocation(pr, 1, 'e'); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null; gl.useProgram(pr); 'TMNCK'.split('').forEach((n, i) => { const l = gl.getUniformLocation(pr, n); if (l) gl.uniform1i(l, i); }); return { pr, t: gl.getUniformLocation(pr, 't'), p: gl.getUniformLocation(pr, 'p'), R: gl.getUniformLocation(pr, 'R'), buf: gl.createBuffer() }; };
+      const P1 = prog(TL_VS, TL_FS), P2 = P1 && prog(TL_CV, TL_CS);
+      if (P1) {
+        const paper = (w, h, i) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return [c, g]; }, [at] = paper(512, 512, C), [base, bg] = paper(1920, 1080, A);
+        for (const [x, y, w, h, u, v] of [[1262, 276, 98, 120, 4, 260], [1020, 296, 44, 70, 108, 260], [1536, 530, 108, 82, 160, 260], [1322, 530, 62, 86, 276, 260]]) bg.drawImage(C, u, v, w, h, x, y, w, h);
+        gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+        [base, M, N, at, K].forEach((im, i) => { const f = i === 3 ? gl.RGBA : gl.RGB; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 3); gl.texImage2D(gl.TEXTURE_2D, 0, f, f, gl.UNSIGNED_BYTE, im); if (i === 3) gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, i === 3 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); });
+        gl.bindBuffer(gl.ARRAY_BUFFER, P1.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); const V = new Float32Array((TL_BIRDS.length * 34 + TL_CLOTH.length * 16) * 6 * 6);
+        gc.addEventListener('webglcontextlost', () => { gc.remove(); U = null; });
+        U = (T, px, py, r) => { for (const P of [P1, P2]) { if (!P) continue; gl.useProgram(P.pr); gl.uniform1f(P.t, T); gl.uniform2f(P.p, px, py); gl.uniform4fv(P.R, r); gl.bindBuffer(gl.ARRAY_BUFFER, P.buf); if (P === P1) { gl.disable(gl.BLEND); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3); } else { const n = tlCranes(T, V, px, py); gl.bufferData(gl.ARRAY_BUFFER, V, gl.DYNAMIC_DRAW); gl.enable(gl.BLEND); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, 16); gl.drawArrays(gl.TRIANGLES, 0, n); gl.disableVertexAttribArray(1); } } }; img.after(gc);
       }
     }
     (U ? gc : img).after(fc); const g = fc.getContext('2d'), IW = 1920, IH = 1080, PT = [0, 0], AIM = [0, 0]; let T = 0, last = 0;
     addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { AIM[0] = e.clientX / innerWidth * 2 - 1; AIM[1] = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
-    /* 두루미: [나는 길 시작 x, 높이, 크기, 빠르기, 박자, 처음 자리] */
-    const birds = [[1, 150, 1, 34, 0, 0.12], [-1, 142, 0.52, 21, 1.7, 0.1], [-1, 108, 0.42, 18, 3.1, 0.15], [-1, 200, 0.36, 15, 4.4, 0.17], [1, 62, 0.42, 17, 2.4, 0.2]];
     const petals = Array.from({ length: 30 }, (_, i) => { const r = k => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); }, near = r(1); return { x: r(2), y: r(3), s: near > 0.86 ? 17 + r(4) * 14 : 4 + r(4) * 6, v: near > 0.86 ? 210 : 60 + r(5) * 70, w: r(6) * 6.28, q: 0.7 + r(7) * 1.4, a: near > 0.86 ? 0.5 : 0.85 }; });
-    const crane = (x, y, z, dir, w) => {
-      const c = Math.cos(w), glide = Math.max(0, Math.sin(w * 0.19)) > 0.62, s = glide ? 0.62 + 0.05 * Math.sin(w * 0.6) : 0.22 + 0.8 * c, k = glide ? 0 : -0.22 * Math.sin(w); g.save(); g.translate(x, y + (glide ? 0 : -7 * z * Math.sin(w))); g.scale(-dir * z, z); g.rotate(-0.03 + 0.02 * Math.sin(w * 0.5)); g.imageSmoothingQuality = 'high';
-      g.drawImage(C, 0, 84, 168, 40, -84, -4, 168, 40); g.save(); g.transform(1, 0, k, s, 0, 0); g.drawImage(C, 0, 0, 168, 90, -84, -88, 168, 90); g.restore(); g.restore(); };
     const step = now => {
       if (!box.isConnected) return; if (box.hidden || !box.offsetWidth || document.hidden) { last = 0; setTimeout(() => requestAnimationFrame(step), 400); return; }
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0; last = now; T += dt; const cw = box.clientWidth, ch = box.clientHeight, dp = Math.min(1.5, window.devicePixelRatio || 1), w = Math.round(cw * dp), h = Math.round(ch * dp), S = Math.max(w / IW, h / IH), op = (getComputedStyle(img).objectPosition || '50% 50%').split(' ').map(parseFloat), ox = (w - IW * S) * op[0] / 100, oy = (h - IH * S) * op[1] / 100; for (const i of [0, 1]) PT[i] += (AIM[i] - PT[i]) * Math.min(1, dt * 3);
-      if (U) { if (gc.width !== w || gc.height !== h) { gc.width = w; gc.height = h; } gl.viewport(0, 0, w, h); gl.uniform1f(U.t, T); gl.uniform2f(U.p, PT[0], PT[1]); gl.uniform4f(U.R, w / (IW * S), h / (IH * S), -ox / (IW * S), -oy / (IH * S)); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      if (U) { if (gc.width !== w || gc.height !== h) { gc.width = w; gc.height = h; } gl.viewport(0, 0, w, h); U(T, PT[0], PT[1], [w / (IW * S), h / (IH * S), -ox / (IW * S), -oy / (IH * S)]); }
       if (fc.width !== w || fc.height !== h) { fc.width = w; fc.height = h; } g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(S, 0, 0, S, ox, oy);
-      for (const [d, y, z, v, ph, u0] of birds) { const L = IW + 460, k = ((u0 + T * v / L) % 1), x = d > 0 ? IW + 230 - k * L : -230 + k * L, w0 = T * (z > 0.8 ? 4.1 : 5.2) + ph; if (x > 560 && x < 1080 && y > 90) continue; crane(x, y + 9 * Math.sin(T * 0.5 + ph) - 26 * k, z, d > 0 ? 1 : -1, w0); }
       for (const p of petals) { p.x -= p.v * dt / IW * 1.1; p.y += p.v * dt / IH * 0.42; p.w += dt * p.q * 2; if (p.x < -0.04 || p.y > 1.04) { p.x = 1.04 + Math.random() * 0.1; p.y = Math.random() * 1.1 - 0.35; } const x = p.x * IW + Math.sin(p.w) * 26, y = p.y * IH + Math.cos(p.w * 0.8) * 16; g.save(); g.translate(x, y); g.rotate(p.w * 1.3); g.scale(1, 0.35 + 0.65 * Math.abs(Math.cos(p.w * 1.7))); g.globalAlpha = p.a; const q = g.createRadialGradient(-p.s * 0.3, 0, 0, 0, 0, p.s); q.addColorStop(0, '#fff3f6'); q.addColorStop(0.55, '#ffc4d4'); q.addColorStop(1, p.s > 12 ? 'rgba(244,140,170,0)' : '#f08fb0'); g.fillStyle = q; g.beginPath(); g.moveTo(-p.s, 0); g.bezierCurveTo(-p.s * 0.5, -p.s * 0.9, p.s * 0.7, -p.s * 0.8, p.s, -p.s * 0.12); g.lineTo(p.s * 0.74, 0); g.lineTo(p.s, p.s * 0.12); g.bezierCurveTo(p.s * 0.7, p.s * 0.8, -p.s * 0.5, p.s * 0.9, -p.s, 0); g.fill(); g.restore(); }
       g.globalAlpha = 1; requestAnimationFrame(step);
     };
@@ -6893,7 +6934,7 @@ function updateProjs(dt) {
       if (p.t > p.life) p.dead = true;
     } else if (p.owner === 'm') {
       if (p.strike) {
-        if (p.warn > 0) { p.warn -= dt; if (p.warn <= 0) { boltAt(p.x, G.W.gy, 10, FXC.dosa, 0); sfx('thunder', 0.6); G.shake = Math.max(G.shake, 5); if (P && !P.dead && Math.abs(P.x - p.x) < 58) hurtPlayer(p.dmg, p.x); p.dead = true; } }
+        if (p.warn > 0) { p.warn -= dt; if (p.warn <= 0) { boltAt(p.x, G.W.gy, 10, FXC.dosa, 0); sfx('thunder', 0.6); G.shake = Math.max(G.shake, 5); if (P && !P.dead && Math.abs(P.x - p.x) < 58) hurtPlayer(p.dmg, p.x, 2); p.dead = true; } }
         continue;
       }
       if (p.fall) {
@@ -7303,10 +7344,14 @@ function toggleWin(name) {
 }
 
 /* ---------- 가방 ---------- */
-let invTab = 'eq', invSel = null;
+let invTab = 'eq', invSel = null, INVTAP = null;
+function invTwice(e) {
+  const T = INVTAP; if (!T || performance.now() - T.t > 420 || Math.hypot(e.clientX - T.x, e.clientY - T.y) > 26 || !(S.inv[T.it.t] || []).includes(T.it)) return;
+  INVTAP = null; e.stopPropagation(); e.preventDefault(); if (T.it.t === 'eq') { if (equip(T.it)) invSel = null; } else if (T.it.t === 'use') { useItem(T.it.id); if (!hasItem('use', T.it.id)) invSel = null; } renderInv();
+}
 function openInv() {
-  const body = h('div');
-  winFrame('inv', '가방', '', body, {});
+  const body = h('div'); INVTAP = null;
+  winFrame('inv', '가방', '', body, {}).addEventListener('click', invTwice, true);
   renderInv(body);
 }
 function renderInv(body) {
@@ -7329,7 +7374,7 @@ function renderInv(body) {
   const tabs = h('div', { class: 'tabs' }, ...[['eq', '장비'], ['use', '소비'], ['etc', '기타']].map(([k, n]) => h('button', { class: invTab === k ? 'on' : '', onclick: () => { invTab = k; invSel = null; renderInv(); } }, n + ' ' + S.inv[k].length)));
   const grid = h('div', { class: 'grid' });
   for (const it of S.inv[invTab]) {
-    const c = h('div', { class: 'cell' + (invSel === it ? ' sel' : ''), onclick: () => { invSel = it; renderInv(); }, ondblclick: () => { if (it.t === 'eq') { equip(it); invSel = null; renderInv(); } else if (it.t === 'use') { useItem(it.id); renderInv(); } } }, h('img', { src: iconFor(it), alt: '' }));
+    const c = h('div', { class: 'cell' + (invSel === it ? ' sel' : ''), onclick: e => { INVTAP = { it, t: performance.now(), x: e.clientX, y: e.clientY }; invSel = it; renderInv(); } }, h('img', { src: iconFor(it), alt: '' }));
     if (it.n > 1) c.append(h('span', { class: 'n num' }, it.n));
     if (it.t === 'eq') c.append(h('div', { class: 'r', style: 'background:' + RAR[it.rar].col }));
     grid.append(c);
@@ -9374,7 +9419,7 @@ function updateCam(dt, snap) {
 /* ================= the player each frame ================= */
 function updatePlayer(dt) {
   const W = G.W;
-  for (const k of ['inv', 'hitT', 'flash', 'atkT', 'castT', 'sayT', 'lvT', 'climbCd', 'landT']) if (P[k] > 0) P[k] -= dt;
+  for (const k of ['inv', 'hitT', 'flash', 'atkT', 'castT', 'sayT', 'lvT', 'climbCd', 'landT', 'ouchT']) if (P[k] > 0) P[k] -= dt;
   if (P.dead) {
     P.pose = 'dead'; P.deadT += dt;
     if (!P.on) { P.vy = Math.min(P.vy + GRAV * dt, MAXFALL); P.y += P.vy * dt; const s = surfaceBelow(W.plats, P.x, P.y - P.vy * dt - 1); if (P.y >= s.y) { P.y = s.y; P.on = s; } }
@@ -9444,6 +9489,7 @@ function updatePlayer(dt) {
   if (!P.on && !P.dash) P.vy = Math.min(P.vy + GRAV * dt, MAXFALL);
   const py = P.y;
   if (!P.dash) P.x += P.vx * dt;
+  if (P.push) { const q = P.push * dt, e = P.on && !P.on.ground ? P.on : null; P.push *= Math.exp(-dt * 11); if (Math.abs(P.push) < 6) P.push = 0; P.x = e ? clamp(P.x + q, Math.min(P.x, e.x + 6), Math.max(P.x, e.x + e.w - 6)) : P.x + q; }   /* 살짝 밀림. 발판 밖으로는 밀지 않는다 */
   if (!P.on) P.y += P.vy * dt;
   if (P.on) {
     if (!P.on.ground && (P.x < P.on.x - 2 || P.x > P.on.x + P.on.w + 2)) { P.on = null; P.vy = 0; }
@@ -9841,7 +9887,7 @@ function jdRelease(b, rage) {
   const F = b.face;
   if (b.move === 'slam') {
     const x = b.x + F * 120; slamFx(x, G.W.gy, 200, '#b89aff'); G.shake = Math.max(G.shake, 10); sfx('boom', 0.8); inkBurst(x, G.W.gy - 20, 14); for (let i = 0; i < 4; i++) BK('puff', x + (i - 1.5) * 60, G.W.gy - 12, 0.6, { c: FX_DUST, dur: 0.4, gl: 0 });
-    if (Math.abs(P.x - x) < 115 && P.y > G.W.gy - 70) hurtPlayer(b.atk * 1.15, b.x); b.st = 'rest'; b.t = 0.85 / rage;
+    if (Math.abs(P.x - x) < 115 && P.y > G.W.gy - 70) hurtPlayer(b.atk * 1.15, b.x, 2); b.st = 'rest'; b.t = 0.85 / rage;
   } else if (b.move === 'hop') { b.st = 'stomp'; b.vy = -800; b.vx = clamp((P.x - b.x) / 0.78, -460, 460); sfx('jump'); }
   else if (b.move === 'inkarc') { const n = rage > 1 ? 6 : 4; for (let i = 0; i < n; i++) G.projs.push({ owner: 'm', kind: 'inkball', x: b.x, y: b.y - b.h * 0.95, vx: F * (110 + i * 95) + rand(-20, 20), vy: -640 + i * 18, grav: 1350, life: 2.6, dmg: b.atk * 0.7, t: 0 }); inkBurst(b.x, b.y - b.h, 10); sfx('swing'); b.st = 'rest'; b.t = 0.9 / rage; }
   else { b.lidOut = 1; b.lid = { x: b.x, y: b.y - b.h * 0.9, t: 0, F, x0: b.x, hit: 0 }; sfx('swing'); b.st = 'rest'; b.t = 1.5; }
@@ -9850,7 +9896,7 @@ function jdTick(b, dt) {
   const fr = b.hp / b.mhp;
   if (b.lid) {
     const L = b.lid; L.t += dt; const T = 1.35, k = L.t / T, out = Math.sin(Math.min(1, k) * Math.PI); L.x = L.x0 + (b.x - L.x0) * Math.max(0, k * 2 - 1) + L.F * out * 620; L.y = lerp(b.y - b.h * 0.9, G.W.gy - 46, Math.min(1, out * 1.6));
-    if (Math.abs(P.x - L.x) < 50 && Math.abs((P.y - 44) - L.y) < 48) hurtPlayer(b.atk * 0.9, L.x);
+    if (Math.abs(P.x - L.x) < 50 && Math.abs((P.y - 44) - L.y) < 48) hurtPlayer(b.atk * 0.9, L.x, 1);
     if (Math.random() < dt * 30) G.parts.push({ x: L.x, y: L.y, vx: rand(-60, 60), vy: rand(-80, 20), life: 0.4, t: 0, col: '#1a1028', size: 3.5, grav: 500 });
     if (k >= 1) { b.lid = null; b.lidOut = 0; sfx('land'); }
   }
