@@ -551,6 +551,8 @@ body.touch.portrait #talk.vn .por.big{left:50%;margin-left:calc(var(--ph)*-.453)
 .ac-box.pt .ac-face img.pt,.ac-box.pt .ac-face canvas.pt{width:100%;height:100%;max-width:none;object-fit:contain;object-position:50% 100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent);mask-composite:intersect}
 .ac-box.pt .ac-say{margin-left:calc(var(--ah)*.906 - 40px)}
 .ac-box.pt.r .ac-face{left:auto;right:0}.ac-box.pt.r .ac-say{margin-left:0;margin-right:calc(var(--ah)*.906 - 40px)}
+/* 이름이 긴 상대: 이름 아래 줄에 하는 일을 적는다 */
+body.touch.portrait #talk.long header{display:grid;grid-template-columns:1fr auto;gap:4px 10px}body.touch.portrait #talk.long header h2{white-space:nowrap}body.touch.portrait #talk.long header .sub{grid-area:2/1}body.touch.portrait #talk.long header .x{grid-area:1/2/3/3}
 @keyframes ptin{from{opacity:0;transform:translateX(-8%)}to{opacity:1;transform:none}}
 #talk .say{font-size:16.5px;cursor:pointer}
 #scene{position:absolute;inset:0;z-index:80;background:#07050a;overflow:hidden;cursor:pointer;animation:scin .5s}
@@ -1235,7 +1237,7 @@ const NPCS = {
   hwaryeong: { name: '화령', title: '군기시 화포장 · 화차사수 스승', pt: 'hwaryeong', img: 'n_hwaryeong', look: { g: 'f', hs: 'jjok', hc: 0, sk: 1, ey: 8, top: 'cheollik', hat: null, shoe: 'mokhwa', wpn: 'rocket' }, mentor: 'archer', mjobs: ['hwacha'],
     mtalk: '화살이 모자라면 불을 쏘면 돼. 신기전 백 발을 한 번에 날리는 화차사수, 해 볼래?',
     lines: ['군기시에서 화약만 이십 년을 만졌어. 손끝이 다 그을렸지', '신기전은 바람을 안 타. 불이 길을 내거든', '월명 사범이랑은 친구야. 활이냐 불이냐로 맨날 싸우지만'] },
-  sapsal:    { name: '삽살이', title: '주막 삽살개', img: 'sapsal', lines: ['멍! (꼬리를 흔들어요)', '킁킁… (장독대 쪽을 보고 으르렁거려요)'] },
+  sapsal:    { name: '삽살이', title: '주막 삽살개', pt: 'sapsal', img: 'sapsal', lines: ['멍! (꼬리를 흔들어요)', '킁킁… (장독대 쪽을 보고 으르렁거려요)'] },
   yeoni:     { name: '연이', title: '혜민서 의녀', img: 'n_yeoni', pt: 'yeoni', shop: 'pots',
                lines: ['아픈 사람이 날마다 늘어요. 다들 까만 환약을 먹었대요', '소격서는 나라의 도교 관청이에요. 거기서 왜 이런 걸…'] },
   jongsa:    { name: '박 종사관', title: '포도청 종사관', img: 'n_jongsa', pt: 'jongsa',
@@ -1255,7 +1257,7 @@ const NPCS = {
     lines: ['젊을 적엔 착호갑사로 범을 서른 마리 잡았지', '산군님이 검게 물들다니… 내 평생 그런 범은 처음이다', '한석이 녀석, 칼은 잘 쓰는데 범 앞에선 아직 멀었어'] },
   bogeup:    { name: '보급관', title: '요새 보급', img: 'n_bogeup', pt: 'bogeup', shop: 'pots', craft: 'food', lines: ['국밥은 넉넉하오. 따뜻할 때 드시오'] },
   gangrim:   { name: '강림', title: '저승차사 · 차사 스승', img: 'n_gangrim', pt: 'gangrim', shop: 'pots', mentor: 'thief', mjobs: ['chasa'], mtalk: '산 자가 저승의 사슬낫을 쥐겠다고? 명부에 이름 하나 새기는 일이다. 넋을 거두는 차사가 되겠느냐?', lines: ['도깨비 골목은 밤이 길어 저승 길과 가깝다. 그래서 내가 자주 들르지', '흑단약을 먹고 죽은 넋들은 저승 명부에 이름이 없다', '황천문이 열려 있는 한 넋들은 쉬지 못한다'] },
-  o_jangseung: { name: '천하대장군 · 지하여장군', title: '마을 결계 수호 · 저장', obj: 'jangseung', save: true, lines: ['장승이 마을을 지켜요. 손을 얹으면 쓰러졌을 때 여기서 다시 일어나요'] },
+  o_jangseung: { name: '천하대장군 · 지하여장군', title: '마을 결계 수호 · 저장', pt: 'jangseung', obj: 'jangseung', save: true, lines: ['장승이 마을을 지켜요. 손을 얹으면 쓰러졌을 때 여기서 다시 일어나요'] },
   o_sotdae:    { name: '솟대', title: '마을 사이 이동', obj: 'sotdae', station: true, lines: ['솟대 위 나무 새가 다른 마을로 데려다줘요'] },
   yeonhap:   { name: '네 세력 연합', title: '궁궐 앞 진영', look: { g: 'm', hs: 'sangtu', hc: 0, sk: 1, ey: 2, top: 'goldarmor', hat: 'tugu', shoe: 'mokhwa', wpn: 'spear' }, lines: ['전사, 도적, 궁수, 도사가 한 깃발 아래 모였소', '궁궐 지하에서 뭔가 거대한 것이 꿈틀거리오'] },
 };
@@ -5223,34 +5225,36 @@ const PORT = {
   hong: [304, 250, 75, 250, 350, 285, 229, 20, 8, 335, 232, 16, 8, 302, 292, 28, 7], hwaryeong: [300, 225, 85, 267, 325, 271, 196, 20, 9, 344, 204, 17, 9, 302, 275, 28, 8], jinin: [250, 192, 85, 283, 292, 198, 182, 15, 7, 264, 169, 22, 7, 238, 250, 28, 8],
   jongsa: [221, 233, 80, 267, 325, 185, 215, 16, 8, 257, 205, 19, 9, 221, 282, 26, 7], jumo: [304, 192, 90, 267, 308, 282, 178, 20, 9, 352, 190, 18, 9, 306, 246, 36, 20], keunmudang: [275, 242, 75, 300, 342, 225, 232, 20, 11, 310, 225, 22, 11, 275, 304, 24, 10],
   noseunim: [242, 196, 85, 242, 329, 202, 185, 20, 7, 285, 179, 20, 7, 250, 258, 32, 8], seondal: [342, 225, 80, 275, 342, 308, 207, 20, 9, 383, 227, 17, 9, 321, 283, 36, 14], wolmyeong: [279, 237, 70, 292, 325, 243, 212, 18, 8, 314, 208, 18, 8, 283, 280, 26, 7],
-  yakbang: [217, 208, 90, 283, 350, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], yasijang: [275, 267, 75, 229, 350, 246, 232, 22, 10, 333, 240, 20, 10, 279, 312, 42, 12], yeoni: [246, 233, 75, 300, 333, 211, 210, 20, 15, 287, 208, 22, 14, 254, 283, 20, 9], yun: [271, 242, 65, 271, 333, 231, 212, 18, 7, 304, 208, 18, 7, 271, 277, 28, 6],
+  yakbang: [217, 208, 90, 283, 350, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], yasijang: [275, 267, 75, 229, 350, 246, 232, 22, 10, 333, 240, 20, 10, 279, 312, 42, 12], yeoni: [246, 233, 75, 300, 333, 211, 210, 20, 15, 287, 208, 22, 14, 254, 283, 20, 9],
+  sapsal: [304, 203, 115, 299, 375, 257, 161, 27, 25, 379, 175, 21, 25, 314, 300, 50, 26, 1, [53, -86, -49, -95]], jangseung: [195, 254, 102, 195, 418, 155, 223, 22, 22, 241, 233, 21, 22, 0, 0, 0, 0, 0.35, [10, 297, -76, 287]],   /* 끝의 둘은 움직임의 크기(나무 장승은 조금만)와 눈꺼풀 결을 빌려 올 자리(털, 나뭇결) */
+  yun: [271, 242, 65, 271, 333, 231, 212, 18, 7, 304, 208, 18, 7, 271, 277, 28, 6],
 };
 /* 눈꺼풀 빛깔 (왼눈, 오른눈) */
-const PORT_SKIN = {'beomsoe': ['#b08e76', '#ab8870'], 'bogeup': ['#dfb29e', '#e4b9ab'], 'chwigaek': ['#e4c1ad', '#d2a28f'], 'deoksoe': ['#dcb5a5', '#c69785'], 'dongja': ['#f4d2cb', '#efcec6'], 'dudu': ['#9cc0b6', '#86a9a0'], 'gangrim': ['#666a8c', '#4a4f6c'], 'halgwang': ['#dbb7a0', '#c9a28c'], 'hanseok': ['#e4ab9b', '#dfa896'], 'hong': ['#b3957f', '#866c5e'], 'hwaryeong': ['#dabda6', '#cfae96'], 'jinin': ['#f1c2ad', '#edbea7'], 'jongsa': ['#d39a8a', '#d9a594'], 'jumo': ['#efaca3', '#eeb4a6'], 'keunmudang': ['#efd3ca', '#edc9c0'], 'noseunim': ['#d8a998', '#d8a892'], 'seondal': ['#f0cec7', '#d3a191'], 'wolmyeong': ['#cfb9a4', '#cdb5a0'], 'yakbang': ['#000000', '#000000'], 'yasijang': ['#e9c6b4', '#dbb4a7'], 'yeoni': ['#f4d0cf', '#f8d3ce'], 'yun': ['#bfa9a3', '#b9a29c']};
-const PL_FS = `precision highp float;varying vec2 v;uniform sampler2D T;uniform vec2 Z,K;uniform vec3 F;uniform vec4 A,B,M;uniform vec3 SA,SB;uniform vec2 W;uniform float t,bl,tk;
-vec3 lid(vec3 c,vec2 s,vec4 e,vec3 sk){if(e.z<1.||bl<.01)return c;vec2 q=s-e.xy;q=vec2(q.x*W.x+q.y*W.y,q.y*W.x-q.x*W.y);float u=q.x/(e.z*1.14);if(abs(u)>=1.)return c;float k=sqrt(1.-u*u),top=-e.w*1.3*k-1.5,low=e.w*1.25*k+.5,bot=e.w*(.72-.5*u*u),yl=mix(top,bot,bl),ed=1.-smoothstep(.86,1.,abs(u));
+const PORT_SKIN = {'sapsal': ['#caa16b', '#bf9362'], 'jangseung': ['#9a6450', '#8a5846'], 'beomsoe': ['#b08e76', '#ab8870'], 'bogeup': ['#dfb29e', '#e4b9ab'], 'chwigaek': ['#e4c1ad', '#d2a28f'], 'deoksoe': ['#dcb5a5', '#c69785'], 'dongja': ['#f4d2cb', '#efcec6'], 'dudu': ['#9cc0b6', '#86a9a0'], 'gangrim': ['#666a8c', '#4a4f6c'], 'halgwang': ['#dbb7a0', '#c9a28c'], 'hanseok': ['#e4ab9b', '#dfa896'], 'hong': ['#b3957f', '#866c5e'], 'hwaryeong': ['#dabda6', '#cfae96'], 'jinin': ['#f1c2ad', '#edbea7'], 'jongsa': ['#d39a8a', '#d9a594'], 'jumo': ['#efaca3', '#eeb4a6'], 'keunmudang': ['#efd3ca', '#edc9c0'], 'noseunim': ['#d8a998', '#d8a892'], 'seondal': ['#f0cec7', '#d3a191'], 'wolmyeong': ['#cfb9a4', '#cdb5a0'], 'yakbang': ['#000000', '#000000'], 'yasijang': ['#e9c6b4', '#dbb4a7'], 'yeoni': ['#f4d0cf', '#f8d3ce'], 'yun': ['#bfa9a3', '#b9a29c']};
+const PL_FS = `precision highp float;varying vec2 v;uniform sampler2D T;uniform vec2 Z,K;uniform vec3 F;uniform vec4 A,B,M;uniform vec3 SA,SB;uniform vec2 W;uniform float t,bl,tk,mv;uniform vec4 LO;
+vec3 lid(vec3 c,vec2 s,vec4 e,vec3 sk,vec2 lo){if(e.z<1.||bl<.01)return c;if(lo.y!=0.)sk*=.4+.95*dot(texture2D(T,(s+lo)/Z).rgb,vec3(.333));vec2 q=s-e.xy;q=vec2(q.x*W.x+q.y*W.y,q.y*W.x-q.x*W.y);float u=q.x/(e.z*1.14);if(abs(u)>=1.)return c;float k=sqrt(1.-u*u),top=-e.w*1.3*k-1.5,low=e.w*1.25*k+.5,bot=e.w*(.72-.5*u*u),yl=mix(top,bot,bl),ed=1.-smoothstep(.86,1.,abs(u));
 c=mix(c,sk*(1.-.09*smoothstep(yl-e.w*1.1,yl,q.y)),smoothstep(top-2.,top+1.5,q.y)*(1.-smoothstep(yl-.8,yl+.8,q.y))*ed);float lb=mix(low,bot,smoothstep(.35,1.,bl));c=mix(c,sk*.98,smoothstep(lb-.6,lb+1.,q.y)*(1.-smoothstep(low-1.,low+2.5,q.y))*ed);
 float ln=exp(-pow((q.y-yl)/(1.35+e.w*.05),2.))*(1.-smoothstep(.78,1.,abs(u)))*smoothstep(0.,.2,bl);return mix(c,vec3(.12,.08,.09),ln*.92);}
-void main(){vec2 p=v*Z,s=p;float br=.5-.5*cos(t*1.7);s.y+=3.8*br*clamp(1.-(p.y-K.y)/(Z.y-K.y),0.,1.);s.x-=(p.x-K.x)*.007*br*smoothstep(K.y,K.y+130.,p.y);
-float hw=(1.-smoothstep(K.y-.35*F.z,K.y+.5*F.z,p.y))*mix(1.,1.-smoothstep(1.4*F.z,2.6*F.z,abs(p.x-F.x)),smoothstep(F.y-.6*F.z,F.y-.2*F.z,p.y)),th=.018*sin(t*.72)+.012*sin(t*1.21+1.3)+tk*.007*sin(t*7.);vec2 r=s-K;float c=cos(-th),n=sin(-th);s+=hw*(vec2(c*r.x-n*r.y,n*r.x+c*r.y)-r);
-vec2 f=p-F.xy;float g=exp(-dot(f,f)/(F.z*F.z*.8));s-=g*vec2(5.*sin(t*.53)+1.8*sin(t*1.3),2.4*sin(t*.47+2.)+tk*1.2*sin(t*6.3));
-float w=smoothstep(F.y,F.y+1.6*F.z,p.y)*smoothstep(.8*F.z,1.5*F.z,length(f));s+=w*vec2(1.3*sin(p.y*.045-t*2.6),.9*sin(p.x*.03-t*2.1));
+void main(){vec2 p=v*Z,s=p;float br=(.5-.5*cos(t*1.7))*mv;s.y+=3.8*br*clamp(1.-(p.y-K.y)/(Z.y-K.y),0.,1.);s.x-=(p.x-K.x)*.007*br*smoothstep(K.y,K.y+130.,p.y);
+float hw=(1.-smoothstep(K.y-.35*F.z,K.y+.5*F.z,p.y))*mix(1.,1.-smoothstep(1.4*F.z,2.6*F.z,abs(p.x-F.x)),smoothstep(F.y-.6*F.z,F.y-.2*F.z,p.y)),th=mv*(.018*sin(t*.72)+.012*sin(t*1.21+1.3)+tk*.007*sin(t*7.));vec2 r=s-K;float c=cos(-th),n=sin(-th);s+=hw*(vec2(c*r.x-n*r.y,n*r.x+c*r.y)-r);
+vec2 f=p-F.xy;float g=exp(-dot(f,f)/(F.z*F.z*.8));s-=g*mv*vec2(5.*sin(t*.53)+1.8*sin(t*1.3),2.4*sin(t*.47+2.)+tk*1.2*sin(t*6.3));
+float w=smoothstep(F.y,F.y+1.6*F.z,p.y)*smoothstep(.8*F.z,1.5*F.z,length(f));s+=w*mv*vec2(1.3*sin(p.y*.045-t*2.6),.9*sin(p.x*.03-t*2.1));
 vec2 s0=s;if(M.z>0.){vec2 q=s-M.xy;s.y-=tk*5.*exp(-q.x*q.x/(M.z*M.z*1.2))*smoothstep(-2.,M.w,q.y)*(1.-smoothstep(M.w*1.3,M.w*1.3+40.,q.y));}
-vec4 o=texture2D(T,s/Z);if(o.a>.9)o.rgb=lid(lid(o.rgb,s0,A,SA),s0,B,SB);gl_FragColor=o;}`;
+vec4 o=texture2D(T,s/Z);if(o.a>.9)o.rgb=lid(lid(o.rgb,s0,A,SA,LO.xy),s0,B,SB,LO.zw);gl_FragColor=o;}`;
 let PL = null, PL_TALK = 0;
 function portTalk(t) { PL_TALK = t ? performance.now() + String(t).length * 15 : 0; }
 function portGL() {
   if (PL) return PL.pr ? PL : null; PL = { im: null }; const cv = document.createElement('canvas'); cv.className = 'pt'; cv.setAttribute('aria-hidden', 'true'); let gl = null; try { gl = cv.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power' }); } catch (e) {} if (!gl) return null;
   const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); return o; }, pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, PL_FS)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
   gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const la = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  cv.addEventListener('webglcontextlost', () => { if (PL.im) PL.im.style.display = ''; cv.remove(); PL.pr = null; }); const U = {}; for (const k of ['Z', 'K', 'F', 'A', 'B', 'M', 'SA', 'SB', 'W', 't', 'bl', 'tk']) U[k] = gl.getUniformLocation(pr, k); Object.assign(PL, { gl, cv, pr, U }); return PL;
+  cv.addEventListener('webglcontextlost', () => { if (PL.im) PL.im.style.display = ''; cv.remove(); PL.pr = null; }); const U = {}; for (const k of ['Z', 'K', 'F', 'A', 'B', 'M', 'SA', 'SB', 'W', 't', 'bl', 'tk', 'mv', 'LO']) U[k] = gl.getUniformLocation(pr, k); Object.assign(PL, { gl, cv, pr, U }); return PL;
 }
 /* 그림이 다 오면 그 자리에 움직이는 얼굴을 놓는다. 안 되는 기기에서는 원래 그림 그대로 */
 function portLive(im, key) {
   const D = PORT[key]; if (!D || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return im; let n = 0;
   const go = () => {
     if (!im.isConnected) { if (n++ < 20) requestAnimationFrame(go); return; } const L = portGL(); if (!L) return; const { gl, cv, U } = L, w = im.naturalWidth, h = im.naturalHeight;
-    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); } catch (e) { return; } if (L.im && L.im !== im) L.im.style.display = ''; L.im = im; cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(U.Z, w, h); gl.uniform3f(U.F, D[0], D[1], D[2]); gl.uniform2f(U.K, D[3], D[4]); gl.uniform4f(U.A, ...D.slice(5, 9)); gl.uniform4f(U.B, ...D.slice(9, 13)); gl.uniform4f(U.M, ...D.slice(13, 17)); const sk = (PORT_SKIN[key] || ['#e8c8a8', '#e8c8a8']).map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)), an = Math.atan2(D[10] - D[6], D[9] - D[5] || 1); gl.uniform3f(U.SA, ...sk[0]); gl.uniform3f(U.SB, ...sk[1]); gl.uniform2f(U.W, Math.cos(an), Math.sin(an));
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); } catch (e) { return; } if (L.im && L.im !== im) L.im.style.display = ''; L.im = im; cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); gl.uniform2f(U.Z, w, h); gl.uniform3f(U.F, D[0], D[1], D[2]); gl.uniform2f(U.K, D[3], D[4]); gl.uniform4f(U.A, ...D.slice(5, 9)); gl.uniform4f(U.B, ...D.slice(9, 13)); gl.uniform4f(U.M, ...D.slice(13, 17)); gl.uniform1f(U.mv, D[17] == null ? 1 : D[17]); gl.uniform4f(U.LO, ...(D[18] || [0, 0, 0, 0])); const sk = (PORT_SKIN[key] || ['#e8c8a8', '#e8c8a8']).map(c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)), an = Math.atan2(D[10] - D[6], D[9] - D[5] || 1); gl.uniform3f(U.SA, ...sk[0]); gl.uniform3f(U.SB, ...sk[1]); gl.uniform2f(U.W, Math.cos(an), Math.sin(an));
     let last = 0, T = Math.random() * 20, tk = 0, next = T + 1 + Math.random() * 2; const step = now => {
       if (L.im !== im || !cv.isConnected || !L.pr) { if (L.im === im) { L.im = null; im.style.display = ''; } return; } const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; T += dt; tk += ((performance.now() < PL_TALK ? 1 : 0) - tk) * Math.min(1, dt * 12); const e = T - next, bl = e < 0 ? 0 : e < 0.07 ? e / 0.07 : e < 0.1 ? 1 : Math.max(0, 1 - (e - 0.1) / 0.11); if (e > 0.24) next = T + (Math.random() < 0.18 ? 0.06 : 1.8 + Math.random() * 3.4);
       gl.uniform1f(U.t, T); gl.uniform1f(U.bl, bl); gl.uniform1f(U.tk, tk * (0.25 + 0.75 * Math.abs(Math.sin(T * 10.5))) * (0.7 + 0.3 * Math.sin(T * 3.3))); gl.drawArrays(gl.TRIANGLES, 0, 3); requestAnimationFrame(step);
@@ -8057,7 +8061,7 @@ function openNpc(n, first) {
   sfx('click');
   const say = h('div', { class: 'say' }), opts = h('div', { class: 'opts' }), rw = h('div', { class: 'rw' });
   const el = winFrame('talk', d.name, d.title, h('div', { class: 'tbody' }, portraitBox(d), h('div', { style: 'flex:1;min-width:0' }, say, rw, opts)), { id: 'talk', busy: true });
-  el.querySelector('.body').style.padding = '0'; if (d.pt) { el.classList.add('vn'); talkFit(el); }
+  el.querySelector('.body').style.padding = '0'; if (d.name.length > 9) el.classList.add('long'); if (d.pt) { el.classList.add('vn'); talkFit(el); }
   const back = () => mainMenu();
   const opt = (label, mark, fn) => opts.append(h('button', { onclick: () => { sfx('click'); fn(); } }, mark ? h('span', { class: 'm' }, mark) : null, label));
   const setSay = t => { typeText(say, t); rw.textContent = ''; opts.innerHTML = ''; };
