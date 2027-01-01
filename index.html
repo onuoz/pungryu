@@ -430,7 +430,7 @@ body.touch.portrait .mbtn{height:40px;padding:0 7px}
 @keyframes bcch{from{opacity:0;transform:translateY(-.16em) scale(1.9) rotate(-7deg)}60%{opacity:1}}
 @keyframes bctx{from{opacity:0;transform:translateX(-14px)}}
 #bcut.calm *,#bcut.calm:before{animation:none}
-@media (max-aspect-ratio:1/1){.bc-box{top:33%;height:min(310px,40%)}.bc-pic{inset:0;-webkit-mask-image:none;mask-image:none;background-position:var(--op)}.bc-ink{background:linear-gradient(0deg,rgba(9,5,13,.92),rgba(9,5,13,.4) 36%,transparent 58%)}.bc-tx{bottom:11%;left:18px}.paper .bc-ink{background:linear-gradient(0deg,rgba(243,230,202,.94),rgba(243,230,202,.55) 28%,transparent 52%)}.bc-por{right:-8%;height:103%}.job .bc-por{right:-6%;bottom:4%;width:84%;height:104%;background-position:80% 50%}.job .bc-pic{background:radial-gradient(ellipse 90% 60% at 60% 42%,var(--a),var(--b) 44%,#1a0d18 92%)}.bc-ray{left:60%;top:42%}.job .bc-ink{background:linear-gradient(0deg,rgba(14,8,16,.95),rgba(14,8,16,.45) 30%,transparent 50%)}.bc-tx b{font-size:min(17.5vw,104px)}}
+@media (max-aspect-ratio:1/1){.bc-box{top:33%;height:min(310px,40%)}.bc-pic{inset:0;-webkit-mask-image:none;mask-image:none;background-position:var(--op);background-size:var(--ps,cover)}.bc-ink{background:linear-gradient(0deg,rgba(9,5,13,.92),rgba(9,5,13,.4) 36%,transparent 58%)}.bc-tx{bottom:11%;left:18px}.paper .bc-ink{background:linear-gradient(0deg,rgba(243,230,202,.94),rgba(243,230,202,.55) 28%,transparent 52%)}.bc-por{right:-8%;height:103%}.job .bc-por{right:-6%;bottom:4%;width:84%;height:104%;background-position:80% 50%}.job .bc-pic{background:radial-gradient(ellipse 90% 60% at 60% 42%,var(--a),var(--b) 44%,#1a0d18 92%)}.bc-ray{left:60%;top:42%}.job .bc-ink{background:linear-gradient(0deg,rgba(14,8,16,.95),rgba(14,8,16,.45) 30%,transparent 50%)}.bc-tx b{font-size:min(17.5vw,104px)}}
 #pad,#menu,#tracker{transition:opacity .14s}
 body.touch.winon #pad,body.touch.winon #menu,body.touch.winon #tracker{opacity:0;pointer-events:none}
 body.touch.winon #pad *,body.touch.winon #menu *,body.touch.winon #tracker *{pointer-events:none}
@@ -8219,6 +8219,10 @@ window.addEventListener('keydown', e => { if (!SCENE_ON) return; e.stopImmediate
    그림이 아직 안 받아졌으면 예전처럼 글자만 띄운다 */
 const BOSS_PIC = {
   jangdok: { img: 'k_jangdok', o: '50% 74%', op: '57% 50%' },
+  wking: { img: 'k_wking', o: '50% 24%', op: '77% 50%' },
+  gumiho: { img: 'k_gumiho', o: '50% 62%', op: '71% 100%', ps: 'auto 120%' },
+  sangun: { img: 'k_sangun', o: '50% 37%', op: '67% 50%' },
+  dojejo: { img: 'k_dojejo', o: '50% 34%', op: '76% 50%' },
   inkimugi: { img: 'k_imugi', o: '50% 42%', op: '80% 50%', cls: 'paper' },                    /* 한지에 먹으로 */
   hong: { img: 'f_hong', bg: 'b_night', o: '30% 40%', op: '30% 40%', cls: 'who', name: '홍길동', title: '활빈당 두령', snd: 'coin' },   /* 사람: 대화창 그림을 그대로 세운다 */
   yun: { img: 'f_yun', bg: 'b_altar', o: '50% 60%', op: '50% 60%', cls: 'who' },
@@ -8228,22 +8232,26 @@ const JOB_SPIRIT = { chuckho: 'tiger', musin: 'general', hwalbin: 'hong', chasa:
 const JOB_LINE = { chuckho: '범 잡는 착호갑사의 맥', musin: '천 명을 베는 큰 칼', hwalbin: '달 아래 활빈당의 그림자', chasa: '저승 가는 길의 안내자', pungsin: '바람을 타는 화랑의 활', hwacha: '신기전을 끄는 불의 수레', dosa: '오행의 번개를 부르는 부적', gangsin: '장군신이 내린 방울 소리', hoguk: '나라를 지키는 금빛 손바닥' };
 for (const j in JOB_SPIRIT) BOSS_PIC['job_' + j] = { img: 'u_' + JOB_SPIRIT[j], cls: 'who job', col: FXC[j], name: JOBS[j].name, title: JOB_LINE[j], snd: 'lvup', calmFall: 1 };
 let BCUT = null;
-function bossPicLoad(k) { const C = BOSS_PIC[k] || {}; for (const n of [C.img, C.bg, 'k_brush']) if (n && !BPIC[n]) { const im = BPIC[n] = new Image(); im.src = 'bg/' + n + '.webp'; if (im.decode) im.decode().catch(() => {}); } }
-function bossCut(k, done) {
+function bossPicLoad(k) { const C = BOSS_PIC[k] || {}; for (const n of [C.img, C.bg, 'k_brush']) if (n && (!BPIC[n] || (BPIC[n].complete && !BPIC[n].naturalWidth))) { const im = BPIC[n] = new Image(); im.src = 'bg/' + n + '.webp'; if (im.decode) im.decode().catch(() => {}); } }
+function bossCut(k, done, late) {
   const C = BOSS_PIC[k], d = BOSSES[k] || C, im = C && BPIC[C.img];
+  if (im && !im.complete && !late && !BCUT) {                                    /* 그림이 오는 중이면 잠깐 기다린다 */
+    const m = G.map; let once = false; const go = () => { if (once) return; once = true; clearTimeout(w); if (G.map === m) bossCut(k, done, 1); }, w = setTimeout(go, 1600);
+    im.addEventListener('load', go, { once: true }); im.addEventListener('error', go, { once: true }); return;
+  }
   if (BCUT || !im || !im.complete || !im.naturalWidth) { if (!ACT) { if (C && C.calmFall) banner(d.name + ' 전직!', JOBS[k.slice(4)].desc); else { banner(d.name, d.title); sfx('roar'); } } if (done) done(); return; }
   if (WIN) closeWin(); G.busy = true; IN.held.clear();
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = h('div', { id: 'bcut', class: (C.cls || '') + (calm ? ' calm' : ''), role: 'img', 'aria-label': d.name + '. ' + d.title },
     h('div', { class: 'bc-box' },
-      h('div', { class: 'bc-band' }, h('div', { class: 'bc-pic', style: C.col ? `--a:${C.col[0]};--b:${C.col[1]}` : `background-image:url(bg/${C.bg || C.img}.webp);--o:${C.o};--op:${C.op}` }), C.col ? h('div', { class: 'bc-ray' }) : null, h('div', { class: 'bc-ink' }), C.bg || C.col ? h('div', { class: 'bc-por', style: `background-image:url(bg/${C.img}.webp)` }) : null),
+      h('div', { class: 'bc-band' }, h('div', { class: 'bc-pic', style: C.col ? `--a:${C.col[0]};--b:${C.col[1]}` : `background-image:url(bg/${C.bg || C.img}.webp);--o:${C.o};--op:${C.op};--ps:${C.ps || 'cover'}` }), C.col ? h('div', { class: 'bc-ray' }) : null, h('div', { class: 'bc-ink' }), C.bg || C.col ? h('div', { class: 'bc-por', style: `background-image:url(bg/${C.img}.webp)` }) : null),
       h('i', { class: 'bc-br t' }), h('i', { class: 'bc-br b' }),
       h('div', { class: 'bc-tx' }, h('small', null, d.title), h('b', null, ...[...d.name].map((c, i) => h('span', { style: '--i:' + i }, c === ' ' ? ' ' : c))))));
   let over = false; const t0 = performance.now();
   const finish = () => { if (over) return; over = true; clearTimeout(tm); BCUT = null; el.classList.add('off'); setTimeout(() => el.remove(), 260); G.busy = !!ACT; IN.pressed.clear(); if (done) done(); };
   const tm = setTimeout(finish, calm ? 1500 : 2500);
   el.addEventListener('pointerdown', e => { e.stopPropagation(); if (performance.now() - t0 > 260) finish(); }); el.addEventListener('click', e => e.stopPropagation());
-  BCUT = { finish }; $('stage').append(el);
+  BCUT = { finish }; $('stage').append(el); if (BOSSES[k] && S) S.flags['cut_' + k] = 1;   /* 정말로 보여 준 뒤에만 본 걸로 친다 */
   sfx(C.snd || 'boom'); buzz([12, 230, 40]); setTimeout(() => { if (!over) { if (!C.snd) { sfx('roar'); G.shake = Math.max(G.shake || 0, 8); } snd('jing', 0.7); } }, calm ? 0 : 240);
 }
 window.addEventListener('keydown', e => { if (!BCUT) return; e.stopImmediatePropagation(); e.preventDefault(); if (!e.repeat) BCUT.finish(); }, true);
@@ -8252,8 +8260,12 @@ function bossHello(id) {
   const b = G.boss; if (!b) return; const k = b.key; bossFxWarm(k); const first = BOSS_PIC[k] && !G.trial && !S.flags['cut_' + k]; bossPicLoad(k);
   setTimeout(() => {
     if (G.boss !== b || G.map !== id || ACT) return; if (!first || G.op) { banner(b.d.name, b.d.title); sfx('roar'); return; }
-    S.flags['cut_' + k] = 1; b.st = 'intro'; b.t = 99; bossCut(k, () => { if (G.boss === b) { b.st = 'intro'; b.t = 0.6; } });
+    b.st = 'intro'; b.t = 99; bossCut(k, () => { if (G.boss === b) { b.st = 'intro'; b.t = 0.6; } });
   }, first ? 760 : 500);
+}
+/* 우두머리 방으로 가는 문이 있는 길목에 들어서면 그림을 미리 받아 둔다 */
+function bossPicNear(id) {
+  for (const p of G.W.portals) { const k = MAPS[p.to] && MAPS[p.to].boss; if (k && BOSS_PIC[k] && !S.flags['cut_' + k]) setTimeout(() => { if (G.map === id) bossPicLoad(k); }, 2500); }
 }
 /* 우두머리가 휘두를 때의 결: 발톱, 꼬리, 방망이가 저마다 다르게 지나간다 */
 const FX_FOX = ['#ffd79a', '#f0641c'];
@@ -9905,7 +9917,7 @@ function loadMap(id, tp, opts) {
   G.sums = G.sums.filter(s => !s.fixed);
   spawnAll();
   G.boss = MAPS[id].boss ? mkBoss(MAPS[id].boss) : null;
-  if (G.boss) bossHello(id);
+  if (G.boss) bossHello(id); else bossPicNear(id);
   let x = G.W.spawnX, y = G.W.gy;
   if (tp) { const po = G.W.portals.find(p => p.id === tp); if (po) { x = po.x; y = po.y; } }
   else if (opts.at) { const ob = G.W.npcs.find(n => n.obj === opts.at); if (ob) x = clamp(ob.x + 90, 40, G.W.w - 40); }
