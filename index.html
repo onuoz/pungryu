@@ -3522,7 +3522,7 @@ function setZoom(z) { z = z || 0; if ((G.room || 0) === z) return; G.room = z; r
 const IRIS_OUT = 340, IRIS_IN = 430;
 /* 문은 그림이 다 펼쳐진 다음에 열린다: 배경과 땅이 아직 안 왔으면 검은 화면에서 잠깐 기다린다 (길어야 2초) */
 const artDone = n => { if (art(n)) return true; const e = ART.get(n); return !e || !!e.bad; };
-function sceneReady() { const N = G.W && SCENE[G.W.theme]; return !N || artDone('b_' + N.far) && (!N.g || artDone('g_' + N.g)); }
+function sceneReady() { if (S && heroFor(lookOf(S)) && !heroArtReady(lookOf(S))) return false; const N = G.W && SCENE[G.W.theme]; return !N || artDone('b_' + N.far) && (!N.g || artDone('g_' + N.g)); }
 function irisHold() {
   const I = G.iris; if (!I || !I.open || !I.until) return false; const now = performance.now();
   if (now < I.until && !sceneReady()) { I.t0 = now + 40; if (!I.h0) I.h0 = now; return true; } I.until = 0; if (I.h0) I.t0 = now + 40; return false;
@@ -4467,6 +4467,34 @@ function walkLegs(c, p) {
   }
   c.restore();
 }
+/* ===== 주인공의 움직임: 몸 전체를 그린 그림을 몇 장 넘긴다. 얼굴, 팔, 다리를 따로 돌리지 않는다 ===== */
+const MPL_WALK = { two: ['p2', 'p3', 'p4', 'p3'], one: ['w1', 'w2', 'w3s', 'w2'], none: ['w1', 'w2', 'w3', 'w2'] }, MPL_STEP = 0.13;      /* 걷기 네 장, 한 장에 0.13초 */
+function maplePose(p, st, L, wk, opt) {
+  const id = opt.id && typeof opt.id === 'object' ? opt.id : null, K = HERO_WPN[wk] || {}, kd = st.kind, t = st.t || 0, S = id ? id.mpl || (id.mpl = { t, w: 0, c: 0, cb: 0, ae: -9, lk: 0, v: 228 }) : null, hold = k => { const a = K.two ? HERO_IMG.m[p.f].a : null; return a != null ? a : wk && K[k] != null ? K[k] : 90; };
+  let dt = 0, i = 0; if (S) { dt = clamp(t - S.t, 0, 0.05); S.t = t; (id.hrg || (id.hrg = {})).t = t; if (dt > 0 && typeof id.x === 'number') { const v = Math.abs(id.x - (S.x == null ? id.x : S.x)) / dt; if (v < 900) S.v = lerp(S.v, v, 0.2); S.x = id.x; } }
+  if (kd === 'walk') {
+    if (S) { if (S.kd !== 'walk') S.w = 0; S.w += dt / MPL_STEP * clamp(S.v / 228, 0.62, 1.45); i = S.w & 3; if (S.j !== i && !(i & 1) && S.w > 0.9 && isMe(id)) footfall(S.v); S.j = i; } else i = Math.floor((st.walk || 0) / 3.1 / MPL_STEP) & 3;
+    p.f = MPL_WALK[K.two ? 'two' : wk ? 'one' : 'none'][i]; p.ang = hold('walk'); p.dy = i & 1 ? -1.4 : 0;
+  } else if (kd === 'climb') { if (S && st.moving) S.c += dt * 4.6; i = S ? S.c & 1 : 0; p.f = i ? 'w2' : 'w3'; p.dy = i ? -2 : 0; p.nowpn = 1; }
+  else if (kd === 'atk' && (st.style || 'swing') === 'swing') {                                                                     /* 들고, 치고, 멈춘다. 이어 치면 내려치기와 올려치기를 번갈아 */
+    const k = clamp(st.k || 0, 0, 1); if (S) { if (S.kd !== 'atk' || k < S.lk - 0.15) S.cb = t - S.ae < 0.7 ? S.cb + 1 : 0; S.lk = k; S.ae = t; }
+    const up = S && (S.cb & 1) && !K.hang, back = 1 - Math.max(0, k - 0.7) / 0.3, A = 0.3, B = 0.42;
+    if (up) { if (k < A) { p.f = 's3'; p.ang = 222; p.dx = -2; } else if (k < B) { p.f = 's2'; p.ang = 74; p.dx = 2; } else { p.f = 's2'; p.ang = k < 0.56 ? 2 : -12; p.dx = 4 * back; p.dy = -1; } }
+    else { if (k < A) { p.f = 's1'; p.ang = -118; p.dx = -2; } else if (k < B) { p.f = 's2'; p.ang = 12; p.dx = 2; } else { p.f = 's3'; p.ang = k < 0.56 ? 82 : 94; p.dx = 4 * back; p.dy = k < 0.5 ? 1 : 0; } }
+    if (k > 0.88) { p.f = MPL_WALK[K.two ? 'two' : wk ? 'one' : 'none'][2]; p.ang = hold('hold'); p.dx = p.dy = 0; }                       /* 바로 차렷 자세로 튀지 않고 발을 벌린 채 한 박자 */
+    if (wk && !K.hang && k >= A && k < 0.86) p.arc = { up, q: k < B ? 0.5 : 1, a: k < B ? 0.85 : 0.95 * (1 - (k - B) / (0.86 - B)) ** 1.3, R: 72 + (HERO_IMG.wpn[wk] ? HERO_IMG.wpn[wk].py : 120) * 0.94 };
+  }
+  if (S) S.kd = kd; if (id && id.ouchT > 0 && !p.eye) p.eye = 'hurt';
+}
+/* 휘두른 자리에 남는 흰 초승달 */
+function mapleArc(c, A) {
+  const a0 = (A.up ? 62 : -138) * Math.PI / 180, a1 = (A.up ? -84 : 18) * Math.PI / 180, N = 22, one = (R, th, al, col) => { c.globalAlpha = g0 * A.a * al; c.fillStyle = col; c.beginPath(); for (let i = 0; i <= N; i++) { const a = a0 + (a1 - a0) * A.q * i / N; c.lineTo(6 + Math.cos(a) * R, -122 + Math.sin(a) * R * 0.94); } for (let i = N; i >= 0; i--) { const u = i / N, a = a0 + (a1 - a0) * A.q * u, w = Math.pow(u, 1.25) * (u > 0.86 ? 1 - (u - 0.86) / 0.14 * 0.9 : 1); c.lineTo(6 + Math.cos(a) * R * (1 - th * w), -122 + Math.sin(a) * R * (1 - th * w) * 0.94); } c.closePath(); c.fill(); }, g0 = c.globalAlpha;
+  one(A.R + 5, 0.44, 0.34, '#bfe3ff'); one(A.R, 0.34, 0.92, '#ffffff'); c.globalAlpha = g0;
+}
+/* 옷 그림이 아직 안 왔으면 속옷 차림이 비치지 않게 잠깐 비워 둔다. 2.5초가 넘으면 그냥 그린다 */
+function heroArtReady(L) { const k = outKey(L); return (!k || !OUTFIT.o[k] || !!outfitImg(k)) && (!L.shoe || !!outfitImg('shoes')); }
+const MPL_WAIT = new Map();
+function heroArtWait(L) { if (heroArtReady(L)) return false; const k = outKey(L) + (L.shoe || ''), t = performance.now(); if (!MPL_WAIT.has(k)) MPL_WAIT.set(k, t); return t - MPL_WAIT.get(k) < 2500; }
 /* ================= 뼈대로 움직이는 그림 =================
    그림 한 장을 머리, 몸통, 팔, 다리, 꼬리, 무기로 떼어 두고 관절마다 용수철을 달아 움직인다.
    동작은 "어디까지 가라"는 목표만 정하고, 가속하고 지나쳤다가 되돌아오는 것은 용수철이 한다. 그래서 동작끼리 끊기지 않고 이어진다.
@@ -4836,6 +4864,7 @@ function heroWeapon(c, wk, x, y, a, pull, arrow, t) {
   c.restore();
 }
 /* 어깨에서 손까지: 팔꿈치는 뒤나 아래로 굽는다. 돌려주는 것은 [어깨, 팔꿈치, 손목] */
+const ELBOW_INK = [[-2.6, 0], [2.6, 0], [0, -2.6], [0, 2.6], [1.9, 1.9], [-1.9, 1.9]];
 function heroArm(s, h, l1, l2, dir) { const K = kneeAt(s, h, l1, l2 + HFIST, dir), f = l2 / (l2 + HFIST); return [s, K, [K[0] + (h[0] - K[0]) * f, K[1] + (h[1] - K[1]) * f]]; }
 const HSTY = { swing: 'down', thrust: 'stab', punch: 'jab', palm: 'cast', flick: 'stab', cast: 'cast' };
 function heroRigDraw(c, x, y, st, opt) {
@@ -4908,7 +4937,11 @@ function heroRigDraw(c, x, y, st, opt) {
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.scale(u2 * face, u2); if (rt) { c.translate(0, 10 * Math.abs(rt)); c.rotate(rt); } if (flip) { c.translate(-4, -120); c.rotate(flip); c.translate(4, 120); } if (land) { const q = Math.min(0.1, land * 0.006); c.scale(1 + q, 1 - q); }
     const T0 = c.getTransform(), hu = p => [p[0] * HK, p[1] * HK], rig = () => { c.setTransform(T0); c.scale(1 / HK, 1 / HK); RM = c.getTransform(); RF = e.f; }, unit = () => c.setTransform(T0), headAt = fn => { unit(); c.translate(neck[0], neck[1]); c.rotate(hA); c.translate(-HREST.neck[0], -HREST.neck[1]); fn(); unit(); }, [cw, ch, ax, ay] = HWALK.foot, shoe = Math.max(0, HWALK.shoe.indexOf(L.shoe || null)), shin = WRAP_SHIN[ok] ? 1 : 0;
     const footD = (F, fr) => { unit(); const pv = F[2] > 0 ? 20 : -9; c.translate(F[0] + pv, F[1]); c.rotate(F[2]); c.drawImage(fi, shoe * cw, (fr * 2 + shin) * ch, cw, ch, -pv - ax + 2, -ay, cw / OUTFIT.S, ch / OUTFIT.S); };
-    const leg = (n, Q, F, fr) => { rig(); boneStrip(c, fr ? dark : im, g[n], Q.map(hu), 4); footD(F, fr); }, arm = (n, s, h, a, b, d, src) => { rig(); boneStrip(c, src || im, g[n], heroArm(s, h, Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(d[0] - b[0], d[1] - b[1]), -1).map(hu), 5); };
+    const leg = (n, Q, F, fr) => { rig(); boneStrip(c, fr ? dark : im, g[n], Q.map(hu), 4); footD(F, fr); }, arm = (n, s, h, a, b, d, src) => {
+      rig(); const Q = heroArm(s, h, Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(d[0] - b[0], d[1] - b[1]), -1).map(hu), X = Q[1][0] - Q[0][0], Y = Q[1][1] - Q[0][1], V = Q[2][0] - Q[1][0], Z = Q[2][1] - Q[1][1];
+      const fold = clamp((-0.17 - (X * V + Y * Z) / (Math.hypot(X, Y) * Math.hypot(V, Z) || 1)) / 0.22, 0, 1); if (fold > 0) { const bk = rigTint(e, '#1a1216', 1); for (const [ox, oy] of ELBOW_INK) boneStrip(c, bk, g[n], Q.map(q => [q[0] + ox * fold, q[1] + oy * fold]), 5); }   /* 바짝 접은 팔은 몸에 가려 있던 쪽이 드러나 먹선이 없다: 테두리를 둘러 준다 */
+      boneStrip(c, src || im, g[n], Q, 5);
+    };
     const armF = src => arm('armF', shF, hF, HREST.sF, HREST.eF, HREST.wF, src), armN = () => arm('armN', shN, hN, HREST.sN, HREST.eN, HREST.wN), wpn = () => { if (!wk || opt.nowpn) return; let a = wa, at0 = far ? hF : hN; if (tw > 0.5) a = pA; if (K.hang) a = spr(S, 'pe', (atk ? 0 : 4) - (S.tN[1] || 0) * 0.05 * (tN > 180 && tN < 360 ? 1 : -1) - r * 14 * c1, 1.7, 0.22, dt); unit(); if (swing || (S.sw && S.sw.length)) { const q = (a - 90) * dgr, len = W ? W.py * 1.02 : 150; rig(); swish(c, S, swing, at0[0] * HK + Math.cos(q) * len * 0.3 * HK, at0[1] * HK + Math.sin(q) * len * 0.3 * HK, at0[0] * HK + Math.cos(q) * len * HK, at0[1] * HK + Math.sin(q) * len * HK, t, '#ffffff'); unit(); } heroWeapon(c, wk, at0[0], at0[1], a, pull, arrow, t); };
     const back = !far && tw < 0.5 && tN > 168 && tN < 296 && (atk || kd === 'fall');                                        /* 뒤로 치켜든 무기는 몸 뒤로 */
     if (back) wpn();
@@ -6316,10 +6349,10 @@ function heroFor(look) { return HERO_OK; }
 
 /* 발밑이 (x, y) */
 function drawHero(c, x, y, st, opt) {
-  opt = opt || {}; if (opt.id && heroRigDraw(c, x, y, st, opt)) return;
+  opt = opt || {}; if (opt.id && opt.look && !opt.tint && heroArtWait(opt.look)) return; if (opt.id && (opt.alpha < 0.985 || opt.flash > 0.02) && !opt.tint) { rigFade(c, x, y, HERO_BODY_H * (opt.scale || 1), opt.alpha == null ? 1 : opt.alpha, g => drawHero(g, 0, 0, st, Object.assign({}, opt, { alpha: 1, flash: 0 })), opt.flash); return; }
   const L = opt.look || { g: 'm', hs: 'sangtu', hc: 0, sk: 0, ey: 2 }, t = st.t || 0, face = st.face || 1;
   let wk = st.kind === 'climb' || st.kind === 'dead' ? null : L.wpn || null;
-  const p = heroPose(st, wk); if (p.gourd) wk = 'gourd'; if (p.nowpn) wk = null; walkPose(p, st, L, wk, opt); backPose(p, st, L, wk, opt);
+  const p = heroPose(st, wk); if (p.gourd) wk = 'gourd'; if (p.nowpn) wk = null; maplePose(p, st, L, wk, opt); if (p.nowpn) wk = null;
   const F = HERO_IMG[L.g === 'f' ? 'f' : 'm'][p.f], sk = L.sk | 0;
   const blink = !p.eye && st.kind !== 'atk' && (t + 0.6) % 3.4 < 0.13, my = HERO_EYE[L.ey | 0] || 'round', eye = p.eye || (blink && my !== 'smile' ? my + '~' : my);
   const sc = HERO_BODY_H / HERO_PX * (opt.scale || 1), sq = st.landT > 0 ? 1 - st.landT * 0.5 : 1;
@@ -6330,6 +6363,7 @@ function drawHero(c, x, y, st, opt) {
   if (st.kind === 'dead') { c.rotate(-face * 1.45); c.translate(0, 8); }
   if (p.rot) c.rotate(p.rot * face);
   c.scale(sc * face * (2 - sq) * (p.spin != null ? Math.cos(p.spin * Math.PI * 4) || 0.02 : 1), sc * sq * (1 + (p.breathe || 0)));
+  if (p.arc && !opt.tint) mapleArc(c, p.arc);                                                   /* 휘두른 자국은 몸 뒤에 */
   const hr = hairArt(L), HA = hr && HERO_IMG.hair[hr];
   if (p.legs) { walkLegs(c, p); c.translate(0, p.bob); }
   if (opt.id && HA && F.hd && !opt.tint && !(opt.alpha < 0.9) && st.kind !== 'dead') {   /* 몸, 흩날리는 머리카락, 모자, 팔을 차례로 */
